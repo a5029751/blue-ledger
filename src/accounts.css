@@ -1,0 +1,91 @@
+/* Account summary and actions use the same palette as the monthly overview. */
+.accounts-panel { margin-top:18px; overflow-wrap:anywhere; }
+.asset-snapshot.card { padding:23px 28px; background:linear-gradient(115deg,#e6effd,#f9fcff); }
+.asset-snapshot.asset-shortcut { margin-top:20px; background:rgba(255,255,255,.94); }
+.asset-top,.asset-caption,.asset-top .text-button,.accounts-controls,.accounts-controls button,.account-actions,.transfer-row { display:flex;align-items:center;gap:9px;flex-wrap:wrap; }
+.asset-top { justify-content:space-between; }
+.asset-caption { font-size:14px;font-weight:600; }
+.asset-top .text-button { font-size:13px;gap:6px; }
+.asset-values { display:grid;grid-template-columns:minmax(0,1.4fr) repeat(2,minmax(0,1fr));gap:18px;align-items:center;margin-top:14px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere; }
+.asset-values>strong { font-size:clamp(28px,3.8vw,42px);letter-spacing:-.035em; }
+.asset-shortcut .asset-values>strong {font-size:30px}
+.asset-values>div { padding-left:24px;border-left:1px solid #cddbea; }
+.asset-values span,.asset-snapshot p { font-size:12px;line-height:1.6; }
+.asset-values b { display:block;font-size:21px;margin-top:5px; }
+.asset-snapshot p { margin:18px 0 0; }
+.accounts-controls { margin:16px 0 20px;gap:10px; }
+.accounts-controls button { font-size:14px;justify-content:center;min-height:44px; }
+.account-notice .text-button {margin-right:15px;text-decoration:underline;text-underline-offset:4px;}
+.accounts-layout { display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);align-items:start;gap:18px; }
+.accounts-layout .section-head {padding-bottom:7px;}
+.accounts-layout .subtitle,.account-opening,.account-history>h3 {padding:0 26px 16px;}
+.account-opening {margin:6px 0 0;font-size:14px;}
+.account-list,.account-history { min-width:0;padding-bottom:12px; }
+.account-list details { margin:10px 22px; }
+.account-list details .account-row {margin-inline:0;}
+.account-list summary { cursor:pointer;font-size:13px;padding:12px 0; }
+.account-row { margin:0 14px;border-top:1px solid #edf0f4;padding:12px 10px 8px; }
+.account-row.is-selected {border-radius:14px;background:#edf4fe;border-color:transparent;}
+.account-pick {display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,44%);align-items:center;gap:12px;text-align:left;width:100%;border:0;background:transparent;padding:4px 0;}
+.account-identity strong,.account-figure strong {display:block;font-size:15px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+.account-identity small,.account-figure small { display:block;margin-top:5px;font-size:11px; }
+.account-figure {text-align:right;}
+.account-symbol.credit {background:#f9eee5;}
+.account-symbol.bank,.account-symbol.investment {background:#e3f1ed;}
+.account-actions { justify-content:flex-end;gap:4px;margin-top:3px; }
+.account-actions button {font-size:12px;padding:7px 9px;min-height:34px;}
+.account-actions button.soft {margin-right:auto;}
+.transfer-list { margin:0 26px 12px; }
+.transfer-row { gap:10px;padding:14px 0;border-top:1px solid #edf0f4; }
+.transfer-row .symbol {width:37px;height:37px;border-radius:12px;}
+.transfer-empty {margin:8px 26px 18px;padding:22px 12px;text-align:center;font-size:13px;background:#f6f9fd;border-radius:14px;}
+.account-history>h3 {padding-top:12px;padding-bottom:4px;}
+#transfer-form .entry-date-field input[type=date] { -webkit-appearance:none;appearance:none;min-width:100%;width:0;max-width:100%;box-sizing:border-box;min-height:46px; }
+.entry-category {position:relative;display:block;min-width:0;}
+.entry-category .category-icon {position:absolute;left:11px;top:50%;transform:translateY(-50%);}
+.entry-category select {padding-left:37px;max-width:100%;}
+.category-manage .category-icon-picker {width:100%;flex:1 1 100%;}
+#category-form .form-footer {margin-top:14px;}
+.category-nav .category-link {align-items:center;}
+.chart .chart-row {grid-template-columns:minmax(0,90px) minmax(0,1fr) minmax(60px,max-content);}
+.filter-bar #filter-account {max-width:min(100%,240px);}
+@media(max-width:900px) {
+ .accounts-layout {grid-template-columns:minmax(0,1fr);gap:14px;}
+}
+@media(max-width:760px) {
+ .asset-snapshot.card {padding:20px;}
+ .asset-values {grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;}
+ .asset-values>strong {grid-column:1/-1;font-size:32px;}
+ .asset-values>div:first-of-type {border-left:0;padding-left:0;}
+ .asset-values>div {padding-left:15px;}
+ .asset-values b {font-size:18px;}
+ .asset-snapshot p {font-size:11px;}
+ .accounts-panel,.asset-snapshot.asset-shortcut {margin-top:14px;}
+ .accounts-controls {gap:7px;margin:14px 0;}
+ .accounts-controls button {font-size:13px;flex:1 0 auto;gap:5px;padding:11px 9px;}
+ .accounts-layout .subtitle,.account-history>h3,.account-opening {padding-inline:20px;}
+ .account-row {margin-inline:10px;padding-inline:9px;}
+ .account-actions button {min-height:40px;}
+ .account-pick {gap:9px;}
+ .account-pick .symbol {width:37px;height:37px;border-radius:12px;}
+ .transfer-list,.transfer-empty {margin-inline:20px;}
+ .ledger-tabs.subtabs {width:100%;gap:2px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1.1fr);}
+ .ledger-tabs.subtabs button {padding:10px 3px;min-height:42px;overflow-wrap:anywhere;}
+ .filter-bar #filter-account {max-width:100%;}
+ .chart .chart-row {grid-template-columns:minmax(0,75px) minmax(0,1fr) minmax(48px,max-content);gap:8px;}
+}
+@media(max-width:360px) {
+ .asset-snapshot.card {padding:17px 16px;}
+ .asset-top .text-button {font-size:12px;}
+ .ledger-tabs.subtabs button {font-size:11px;}
+ .accounts-controls button:first-child {flex-basis:100%;}
+ .account-pick {grid-template-columns:auto minmax(0,1fr);}
+ .account-figure {grid-column:2;text-align:left;}
+ .account-actions button {padding-inline:6px;}
+ .account-actions button.soft {margin-right:0;}
+ .account-actions {justify-content:flex-start;}
+}
+@media(max-width:310px) {
+ .ledger-tabs.subtabs {grid-template-columns:1fr;}
+ .category-link .category-with-icon {gap:5px;}
+}
