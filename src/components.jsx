@@ -4,7 +4,6 @@ import {useApp} from './context.jsx';
 import {money,shiftMonth} from './core.js';
 export function ForeignAmount({row}){return row.fx?<small className="foreign-amount" title={`1 ${row.fx.currency} = ${row.fx.rate} TWD`}>{row.fx.currency} {money(row.fx.amount).replace('$','')} · 匯率 {row.fx.rate}{row.fx.source==='exchangerate.dev'&&<><br/>{rateTime(row.fx.quotedAt)} · 延遲約 15 分鐘<br/><a href={RATE_CREDIT} target="_blank" rel="noreferrer">exchangerate.dev ↗</a></>}</small>:null;}
 export const typeName=t=>t==='income'?'收入':'支出';
-export const icon=t=>t==='income'?'↙':'↗';
 export function Heading({title,sub,kicker,control}){return <div className="page-heading"><div><p className="eyebrow">{kicker}</p><h1>{title}</h1><p className="subtitle">{sub}</p></div>{control}</div>;}
 export function Empty({title,description,children}){return <div className="empty"><div className="empty-icon" aria-hidden="true">≋</div><strong>{title}</strong><p>{description}</p>{children}</div>;}
 export function MonthPicker(){const {month,setMonth}=useApp();return <div className="month-picker"><button onClick={()=>month>'1900-01'&&setMonth(shiftMonth(month,-1))} aria-label="上一個月">‹</button><input aria-label="選擇月份" type="month" id="month" value={month} min="1900-01" max="2200-12" onChange={e=>{const v=e.target.value;if(/^\d{4}-\d{2}$/.test(v)&&v>='1900-01'&&v<='2200-12')setMonth(v);}}/><button onClick={()=>month<'2200-12'&&setMonth(shiftMonth(month,1))} aria-label="下一個月">›</button></div>;}

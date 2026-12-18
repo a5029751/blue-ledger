@@ -1,12 +1,16 @@
 import {CATEGORY_ICONS,categoryIconKey,categoryPath} from './categoryIcons.js';
 import './category-icons.css';
 
-export function CategoryIcon({category,size=22,icon}) {
-  return <svg className="category-icon" width={size} height={size} viewBox="0 0 24 24"
+export function LineIcon({path,size=22,className,reverse=false}) {
+  return <svg className={className} width={size} height={size} viewBox="0 0 24 24"
     fill="none" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round"
     strokeLinejoin="round" aria-hidden="true" focusable="false">
-    <path d={categoryPath(category,icon)}/>
+    <path d={path} transform={reverse?'rotate(180 12 12)':undefined}/>
   </svg>;
+}
+
+export function CategoryIcon({category,size=22,icon}) {
+  return <LineIcon className="category-icon" path={categoryPath(category,icon)} size={size}/>;
 }
 export default CategoryIcon;
 
