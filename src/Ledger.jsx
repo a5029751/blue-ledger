@@ -36,7 +36,10 @@ function EntryActions(){
      <div className="entry-choices">
       {['expense','income'].map(type=>
        <button key={type} type="button" aria-haspopup="dialog" onClick={()=>{collapse();openEntry(type,rule);}}>
-        <LineIcon path={flowArrow} size={19} reverse={type==='income'}/>{prefix}{typeName(type)}
+        {rule
+         ? <LineIcon path={flowArrow} size={19} reverse={type==='income'}/>
+         : <span className="entry-sign" aria-hidden="true">{type==='expense'?'−':'+'}</span>}
+        {prefix}{typeName(type)}
        </button>
       )}
      </div>
