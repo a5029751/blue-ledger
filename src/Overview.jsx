@@ -1,11 +1,9 @@
 import {AssetShortcut} from './Accounts.jsx';
-import CategoryIcon,{LineIcon} from './CategoryIcon.jsx';
+import CategoryIcon,{LineIcon,flowArrow} from './CategoryIcon.jsx';
 import {addAmounts,subtractAmounts,sumAmounts,compareAmounts,absAmount,percentage} from './amounts.js';
 import {useApp} from './context.jsx';
 import {today,money,monthRows,total,upcoming,shiftMonth} from './core.js';
 import {Heading,Empty,RecordList,typeName,ForeignAmount} from './components.jsx';
-// Original open-centre arrow, rotated for income to keep both strokes identical.
-const flowArrow='M4.5 17 14.1 7.4H9a1.7 1.7 0 0 1 0-3.4h9.3A1.7 1.7 0 0 1 20 5.7V15a1.7 1.7 0 0 1-3.4 0V9.9L7 19.5A1.77 1.77 0 0 1 4.5 17Z';
 function BalanceDonut({income,expense}){
  const sum=addAmounts(income,expense),empty=compareAmounts(sum,0)===0,share=percentage(income,sum);
  const label=empty?'本月尚無收支':`當月收支比例：總收入 ${money(income)}，總支出 ${money(expense)}；收入占 ${share}%，支出占 ${Math.round((100-share)*100)/100}%。`;

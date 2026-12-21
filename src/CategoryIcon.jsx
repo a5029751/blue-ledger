@@ -1,6 +1,9 @@
 import {CATEGORY_ICONS,categoryIconKey,categoryPath} from './categoryIcons.js';
 import './category-icons.css';
 
+// Original open-centre arrow, rotated for income to keep both strokes identical.
+export const flowArrow='M4.5 17 14.1 7.4H9a1.7 1.7 0 0 1 0-3.4h9.3A1.7 1.7 0 0 1 20 5.7V15a1.7 1.7 0 0 1-3.4 0V9.9L7 19.5A1.77 1.77 0 0 1 4.5 17Z';
+
 export function LineIcon({path,size=22,className,reverse=false}) {
   return <svg className={className} width={size} height={size} viewBox="0 0 24 24"
     fill="none" stroke="currentColor" strokeWidth="1.55" strokeLinecap="round"
