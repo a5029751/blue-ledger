@@ -9,7 +9,7 @@ export function validDate(s){if(typeof s!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test
 export function initial(){return {version:1,records:[],rules:[],skipped:[],categories:TYPES.flatMap(type=>names[type].map((name,i)=>({id:type+'-'+i,name,type,archived:false})))};}
 export function dueDate(month,day){const [y,m]=month.split('-').map(Number);return `${month}-${String(Math.min(day,new Date(Date.UTC(y,m,0)).getUTCDate())).padStart(2,'0')}`;}
 export function shiftMonth(m,n){const [y,mo]=m.split('-').map(Number);const d=new Date(Date.UTC(y,mo-1+n,1));return d.toISOString().slice(0,7);}
-export function occurrences(rule,from,to){let out=[];if(from>to)return out;for(let m=from.slice(0,7);m<=to.slice(0,7);m=shiftMonth(m,1)){const date=dueDate(m,rule.day);if(date>=from&&date<=to&&date>=rule.start&&(!rule.end||date<=rule.end))out.push(date);}return out;}
+export function occurrences(rule,from,to){let out=[];if(from>to)return out;for(let m=from.slice(0,7);m<=to.slice(0,7);m=shiftMonth(m,1)){if(rule.annualMonth!==undefined&&Number(m.slice(5))!==rule.annualMonth)continue;const date=dueDate(m,rule.day);if(date>=from&&date<=to&&date>=rule.start&&(!rule.end||date<=rule.end))out.push(date);}return out;}
 export function synchronize(data,now){const seen=new Set([...data.skipped,...data.records.map(r=>r.occurrence).filter(Boolean)]);let count=0;for(const rule of data.rules){if(rule.status!=='active')continue;const from=rule.processedThrough||rule.start;for(const date of occurrences(rule,from,now)){if(rule.processedThrough&&date<=rule.processedThrough)continue;const key=rule.id+'@'+date;if(!seen.has(key)){data.records.push({id:uid(),type:rule.type,amount:rule.amount,date,category:rule.category,name:rule.name,note:rule.note||'',method:rule.method||'',...(rule.accountId?{accountId:rule.accountId}:{}),...(rule.fx?{fx:structuredClone(rule.fx)}:{}),ruleId:rule.id,occurrence:key});seen.add(key);count++;}}if(!rule.processedThrough||rule.processedThrough<now)rule.processedThrough=now;}return count;}
 export function removeRecord(data,id){const row=data.records.find(r=>r.id===id);if(row?.occurrence&&!data.skipped.includes(row.occurrence))data.skipped.push(row.occurrence);data.records=data.records.filter(r=>r.id!==id);}
 export function removeRule(data,id){
@@ -46,13 +46,13 @@ export function ruleUsesAccount(r,now) {
 
 export function validate(data) {
   const fail = () => {throw Error('備份格式或內容不正確，原資料未變更。');};
-  if (!data || ![1,2,3,4].includes(data.version) ||
+  if (!data || ![1,2,3,4,5].includes(data.version) ||
       !['records','rules','categories','skipped'].every(k => Array.isArray(data[k])) ||
       data.records.length > 100000 || data.rules.length > 2000 || data.categories.length > 1000) fail();
   if (data.rates !== undefined && (!validRates(data.rates) || data.version < 3)) fail();
   const accounts = new Map();
-  const now = data.version === 4 ? today() : '';
-  if (data.version === 4) {
+  const now = data.version >= 4 ? today() : '';
+  if (data.version >= 4) {
     if (!Array.isArray(data.accounts) || !data.accounts.length || data.accounts.length > 1000 ||
         !Array.isArray(data.transfers) || data.transfers.length > 100000) fail();
     const names = new Set();
@@ -83,6 +83,7 @@ export function validate(data) {
     categories.get(r.category) === r.type && str(r.name,80) && str(r.note,500) && str(r.method,40);
   const ruleIds = new Set();
   for (const r of data.rules) {
+    if (r?.annualMonth !== undefined && (data.version < 5 || !Number.isInteger(r.annualMonth) || r.annualMonth < 1 || r.annualMonth > 12)) fail();
     if (!common(r) || ruleIds.has(r.id) || !validDate(r.start) ||
         (r.end && (!validDate(r.end) || r.end < r.start)) || !Number.isInteger(r.day) || r.day < 1 || r.day > 31 ||
         !['active','paused','ended'].includes(r.status) || (r.processedThrough && !validDate(r.processedThrough)) ||
