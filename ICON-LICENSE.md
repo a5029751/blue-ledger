@@ -1,6 +1,6 @@
 # Pocketa 收支分類圖示
 
-本說明適用於 [32 款收支分類圖示](src/categoryIcons.js)、[首頁與記帳表格共用的收支箭頭](src/CategoryIcon.jsx) 與 [帳戶及轉帳圖示](src/Accounts.jsx)。
+本說明適用於 [32 款收支分類圖示](src/categoryIcons.js)、[首頁收支箭頭](src/CategoryIcon.jsx)、[記帳表格的加減號與展開圖示](src/Ledger.jsx) 與 [帳戶及轉帳圖示](src/Accounts.jsx)。
 
 這組圖示為 Pocketa 自行繪製的 SVG 線稿。餐飲圖示採用交叉刀叉的構圖，所有線條皆以向量路徑建立，未嵌入參考照片、第三方圖庫素材或圖示字型。
 

@@ -1,7 +1,7 @@
 import Accounts from './Accounts.jsx';
 import {accountsOf} from './accounts.js';
 import {useRef,useState} from 'react';
-import CategoryIcon,{LineIcon,flowArrow} from './CategoryIcon.jsx';
+import CategoryIcon,{LineIcon} from './CategoryIcon.jsx';
 import {sumAmounts} from './amounts.js';
 import {useApp} from './context.jsx';
 import {today,money,monthRows,total,synchronize,removeRule} from './core.js';
@@ -36,9 +36,7 @@ function EntryActions(){
      <div className="entry-choices">
       {['expense','income'].map(type=>
        <button key={type} type="button" aria-haspopup="dialog" onClick={()=>{collapse();openEntry(type,rule);}}>
-        {rule
-         ? <LineIcon path={flowArrow} size={19} reverse={type==='income'}/>
-         : <span className="entry-sign" aria-hidden="true">{type==='expense'?'−':'+'}</span>}
+        <LineIcon path={type==='expense'?'M5 12h14':'M5 12h14M12 5v14'} size={18}/>
         {prefix}{typeName(type)}
        </button>
       )}
