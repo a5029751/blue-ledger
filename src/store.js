@@ -25,6 +25,11 @@ export function createLedgerStore(storage){
   if(next.version<4&&(next.accounts!==undefined||next.transfers!==undefined||rows.some(r=>r.accountId!==undefined)))enableAccounts(next);
   if(next.version<3&&(next.rates||rows.some(r=>r.fx)))next.version=3;
   if(next.version<2&&rows.some(r=>typeof r.amount==='string'))next.version=2;
+  // Older clients must never interpret a yearly rule as a monthly one.
+  if(next.version<5&&next.rules.some(r=>r.annualMonth!==undefined)){
+   enableAccounts(next);
+   next.version=5;
+  }
   validate(next);
   guardArchived(data,next);
   if(!demo){if(error)throw Error(error);if(storage.getItem(STORAGE_KEY)!==raw)throw Error('其他分頁已更新資料，請重新整理後再儲存。');const nextRaw=JSON.stringify(next);storage.setItem(STORAGE_KEY,nextRaw);raw=nextRaw;}

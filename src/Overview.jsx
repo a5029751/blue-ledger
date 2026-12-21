@@ -1,24 +1,54 @@
-import {AssetShortcut} from './Accounts.jsx';
 import CategoryIcon,{LineIcon,flowArrow} from './CategoryIcon.jsx';
 import {addAmounts,subtractAmounts,sumAmounts,compareAmounts,absAmount,percentage} from './amounts.js';
 import {useApp} from './context.jsx';
-import {today,money,monthRows,total,upcoming,shiftMonth} from './core.js';
-import {Heading,Empty,RecordList,typeName,ForeignAmount} from './components.jsx';
+import {today,monthRows,total,upcoming,shiftMonth} from './core.js';
+import {ReportHeading,MonthPicker,typeName,ForeignAmount} from './components.jsx';
 function BalanceDonut({income,expense}){
+ const {money}=useApp();
  const sum=addAmounts(income,expense),empty=compareAmounts(sum,0)===0,share=percentage(income,sum);
  const label=empty?'本月尚無收支':`當月收支比例：總收入 ${money(income)}，總支出 ${money(expense)}；收入占 ${share}%，支出占 ${Math.round((100-share)*100)/100}%。`;
  return <div className={`balance-donut${empty?' is-empty':''}`} role="img" aria-label={label} title={label} style={{'--income-share':`${share}%`}}/>;
 }
 export default function Overview(){
- const {data,month,overviewOpen,setOverviewOpen,openEntry,openModal,showRecords,showRules}=useApp();
+ const {data,month,money,showRecords,showRules}=useApp();
  const rows=monthRows(data,month),s=total(rows),next=upcoming(data,month,today()),diff=subtractAmounts(s.balance,total(monthRows(data,shiftMonth(month,-1))).balance);
  const cats=data.categories.filter(c=>c.type==='expense').map(c=>({...c,amount:sumAmounts(rows.filter(r=>r.category===c.id))})).filter(c=>compareAmounts(c.amount,0)>0).sort((a,b)=>compareAmounts(b.amount,a.amount));
- return <><Heading title="每一筆，都是生活的累積。" sub="把日常記清楚，讓每個月的努力都看得見。" kicker="YOUR MONTH, AT A GLANCE"/>
- <section className="hero-grid" aria-label="當月收支摘要"><div className="card balance-card"><div><button type="button" className="card-label overview-month-button" onClick={()=>openModal({kind:'month'})} aria-haspopup="dialog" aria-label={`當月份存款，選擇年份與月份，目前 ${month.slice(0,4)} 年 ${Number(month.slice(5))} 月`}>當月份存款 <span className="pill">{month.slice(0,4)} 年 {Number(month.slice(5))} 月結餘 <span aria-hidden="true">⌄</span></span></button><div className="balance-main"><div className="balance-amount">{money(s.balance)}</div><BalanceDonut income={s.income} expense={s.expense}/></div></div><div className="balance-foot"><span>{compareAmounts(s.balance,0)<0?'本月超支，看看哪些花費可以調整。':'一點一滴，存下理想中的生活。'}</span><span>較上月 {compareAmounts(diff,0)>=0?'+':'−'}{money(absAmount(diff))}</span></div></div>
- <div className="summary-stack">{[['recent','income','總收入'],['upcoming','expense','總支出']].map(([key,type,label])=><button key={key} type="button" className="card summary-card summary-toggle" onClick={()=>setOverviewOpen(v=>({...v,[key]:!v[key]}))} aria-expanded={overviewOpen[key]} aria-controls={`overview-${key}`}><span className={`symbol ${type}`} aria-hidden="true"><LineIcon path={flowArrow} reverse={type==='income'} size="1.15em"/></span><span><span className="card-label">{label}<LineIcon className="disclosure" path="M5 8.5 12 15.5 19 8.5" size="1em" reverse={overviewOpen[key]}/></span><span className="amount">{money(s[type])}</span></span></button>)}</div></section>
- <div className="section-grid overview-details" hidden={!overviewOpen.recent&&!overviewOpen.upcoming}><section className="card" id="overview-recent" hidden={!overviewOpen.recent}><div className="section-head"><h2>最近收支</h2><button className="text-button" onClick={showRecords}>查看全部 ↗</button></div>{rows.length?<RecordList rows={rows.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5)}/>:<Empty title="從第一筆開始" description="記下一筆收入或支出，開始累積你的每月紀錄。"><button className="primary" onClick={()=>openEntry('expense')}>＋ 新增支出</button> <button onClick={()=>openEntry('income')}>新增收入</button></Empty>}</section>
- <section className="card" id="overview-upcoming" hidden={!overviewOpen.upcoming}><div className="section-head"><h2>本月待入帳</h2><span className="pill">預估</span></div>{next.length?<><div className="row-list">{next.slice(0,5).map(r=><div className="record" key={`${r.id}-${r.date}`}><span className={`symbol ${r.type}`}><CategoryIcon category={data.categories.find(c=>c.id===r.category)} size={20}/></span><div className="record-info"><strong>{r.name}</strong><small>{r.date.slice(5).replace('-',' / ')} · 固定{typeName(r.type)}</small></div><div className="record-amount">{r.type==='income'?'+':'−'}{money(r.amount)}<ForeignAmount row={r}/></div></div>)}</div><div className="overview-note">共 {next.length} 筆 · 預估收入 {money(total(next).income)}／支出 {money(total(next).expense)}</div></>:<Empty title="讓固定收支，自動記好" description={<>設定每月薪資、房租或訂閱，<br/>到期後為你建立記帳紀錄。</>}><button className="soft" onClick={showRules}>管理固定收支 ↗</button></Empty>}</section></div>
- <AssetShortcut/>
- {cats.length>0&&<section className="card" style={{marginTop:20}}><div className="section-head"><h2>支出分布</h2><span className="pill">{cats.length} 個分類</span></div><div className="chart">{cats.map(c=><div className="chart-row" key={c.id}><span className="category-with-icon"><CategoryIcon category={c} size={18}/><span>{c.name}</span></span><div className="track"><span style={{width:`${percentage(c.amount,s.expense)}%`}}/></div><span>{money(c.amount)}</span></div>)}</div></section>}
- <p className="overview-note">所有統計皆為新臺幣（TWD）。結餘為本月收入減去支出，不代表銀行餘額。未到期固定收支不計入實際統計。</p></>;
+ return <>
+  <ReportHeading/>
+  <section className="hero-grid" aria-label="當月收支摘要">
+   <div className="card balance-card">
+    <div className="card-label"><MonthPicker/>本月結餘</div>
+    <div className="balance-main">
+     <div className="balance-amount">{money(s.balance)}</div>
+     <BalanceDonut income={s.income} expense={s.expense}/>
+    </div>
+    <div className="balance-foot">
+     <span>較上月 {compareAmounts(diff,0)>=0?'+':'−'}{money(absAmount(diff))}</span>
+     <button className="text-button" onClick={()=>showRecords()}>查看全部明細 ›</button>
+    </div>
+   </div>
+   <div className="summary-stack">{[['income','總收入'],['expense','總支出']].map(([type,label])=>
+    <button key={type} type="button" className="card summary-card summary-toggle" onClick={()=>showRecords({type})}>
+     <span className={'symbol '+type}><LineIcon path={flowArrow} reverse={type==='income'} size={20}/></span>
+     <span><span className="card-label">{label} ›</span><span className="amount">{money(s[type])}</span></span>
+    </button>)}</div>
+  </section>
+  {next.length>0&&<section className="card report-block">
+   <div className="section-head"><h2>待入帳 <span className="pill">未計入結餘</span></h2><button className="text-button" onClick={showRules}>管理固定收支 ›</button></div>
+   <div className="row-list">{next.map(r=><div className="record" key={r.id}>
+    <span className={'symbol '+r.type}><CategoryIcon category={data.categories.find(c=>c.id===r.category)} size={20}/></span>
+    <div className="record-info"><strong>{r.name}</strong><small>{r.date.slice(5).replace('-',' / ')} · 固定{typeName(r.type)}</small></div>
+    <div className="record-amount">{r.type==='income'?'+':'−'}{money(r.amount)}<ForeignAmount row={r}/></div>
+   </div>)}</div>
+   {next.length>1&&<p className="overview-note">共 {next.length} 筆 · 預估收入 {money(total(next).income)}／支出 {money(total(next).expense)}</p>}
+  </section>}
+  {cats.length>0&&<section className="card report-block">
+   <div className="section-head"><h2>支出分布</h2><span className="pill">{cats.length} 個分類</span></div>
+   <div className="chart">{cats.map(c=><button className="chart-row" key={c.id} onClick={()=>showRecords({type:'expense',category:c.id})}>
+    <span className="category-with-icon"><CategoryIcon category={c} size={18}/><span>{c.name}</span></span>
+    <span className="track"><span style={{width:percentage(c.amount,s.expense)+'%'}}/></span><span>{money(c.amount)} ›</span>
+   </button>)}</div>
+  </section>}
+  <p className="overview-note">{rows.length?'結餘為當月收入減去支出，單位為新臺幣。':'這個月還沒有收支，按下方「記一筆」開始記帳。'}</p>
+ </>;
 }

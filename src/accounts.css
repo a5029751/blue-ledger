@@ -1,14 +1,12 @@
 /* Account summary and actions use the same palette as the monthly overview. */
 .accounts-panel { margin-top:18px; overflow-wrap:anywhere; }
 .asset-snapshot.card { padding:23px 28px; background:linear-gradient(115deg,#e6effd,#f9fcff); }
-.asset-snapshot.asset-shortcut { margin-top:20px; background:rgba(255,255,255,.94); }
 .asset-top,.asset-caption,.asset-top .text-button,.accounts-controls,.accounts-controls button,.account-actions,.transfer-row { display:flex;align-items:center;gap:9px;flex-wrap:wrap; }
 .asset-top { justify-content:space-between; }
 .asset-caption { font-size:14px;font-weight:600; }
 .asset-top .text-button { font-size:13px;gap:6px; }
 .asset-values { display:grid;grid-template-columns:minmax(0,1.4fr) repeat(2,minmax(0,1fr));gap:18px;align-items:center;margin-top:14px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere; }
 .asset-values>strong { font-size:clamp(28px,3.8vw,42px);letter-spacing:-.035em; }
-.asset-shortcut .asset-values>strong {font-size:30px}
 .asset-values>div { padding-left:24px;border-left:1px solid #cddbea; }
 .asset-values span,.asset-snapshot p { font-size:12px;line-height:1.6; }
 .asset-values b { display:block;font-size:21px;margin-top:5px; }
@@ -46,9 +44,7 @@
 .entry-category select {padding-left:37px;max-width:100%;}
 .category-manage .category-icon-picker {width:100%;flex:1 1 100%;}
 #category-form .form-footer {margin-top:14px;}
-.category-nav .category-link {align-items:center;}
 .chart .chart-row {grid-template-columns:minmax(0,90px) minmax(0,1fr) minmax(60px,max-content);}
-.filter-bar #filter-account {max-width:min(100%,240px);}
 @media(max-width:900px) {
  .accounts-layout {grid-template-columns:minmax(0,1fr);gap:14px;}
 }
@@ -60,7 +56,7 @@
  .asset-values>div {padding-left:15px;}
  .asset-values b {font-size:18px;}
  .asset-snapshot p {font-size:11px;}
- .accounts-panel,.asset-snapshot.asset-shortcut {margin-top:14px;}
+
  .accounts-controls {gap:7px;margin:14px 0;}
  .accounts-controls button {font-size:13px;flex:1 0 auto;gap:5px;padding:11px 9px;}
  .accounts-layout .subtitle,.account-history>h3,.account-opening {padding-inline:20px;}
@@ -69,15 +65,11 @@
  .account-pick {gap:9px;}
  .account-pick .symbol {width:37px;height:37px;border-radius:12px;}
  .transfer-list,.transfer-empty {margin-inline:20px;}
- .ledger-tabs.subtabs {width:100%;gap:2px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1.1fr);}
- .ledger-tabs.subtabs button {padding:10px 3px;min-height:42px;overflow-wrap:anywhere;}
- .filter-bar #filter-account {max-width:100%;}
  .chart .chart-row {grid-template-columns:minmax(0,75px) minmax(0,1fr) minmax(48px,max-content);gap:8px;}
 }
 @media(max-width:360px) {
  .asset-snapshot.card {padding:17px 16px;}
  .asset-top .text-button {font-size:12px;}
- .ledger-tabs.subtabs button {font-size:11px;}
  .accounts-controls button:first-child {flex-basis:100%;}
  .account-pick {grid-template-columns:auto minmax(0,1fr);}
  .account-figure {grid-column:2;text-align:left;}
@@ -86,6 +78,6 @@
  .account-actions {justify-content:flex-start;}
 }
 @media(max-width:310px) {
- .ledger-tabs.subtabs {grid-template-columns:1fr;}
- .category-link .category-with-icon {gap:5px;}
 }
+.account-jump{display:none}
+@media(max-width:900px){.account-jump{display:inline-flex;margin-right:auto}}

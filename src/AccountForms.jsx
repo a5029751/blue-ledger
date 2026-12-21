@@ -81,10 +81,11 @@ export function TransferForm({spec}){
 }
 
 export function EntryAccountFields({old,type}){
- const {data}=useApp();
+ const {data,preferences}=useApp();
  const choices=accountsOf(data).filter(a=>!a.archived||old?.accountId===a.id);
- const [id,setId]=useState(old?old.accountId||'':choices.find(a=>a.type!=='credit')?.id||'');
- const [method,setMethod]=useState(old?.method||'');
+ const preferred=choices.find(a=>a.id===preferences.account);
+ const [id,setId]=useState(old?old.accountId||'':preferred?.id||choices.find(a=>a.type!=='credit')?.id||'');
+ const [method,setMethod]=useState(old?old.method||'':preferred?.type==='credit'?'信用卡':'');
  function selectAccount(next){
   setId(next);
   if(type!=='expense')return;
@@ -102,6 +103,6 @@ export function EntryAccountFields({old,type}){
    <option value="">未指定帳戶</option>{choices.map(a=><option key={a.id} value={a.id}>{a.name}{a.archived?'（封存）':''}</option>)}
   </select></label>
   {type==='expense'&&<label>付款方式<select name="method" value={method} onChange={e=>selectMethod(e.target.value)}>{['','現金','信用卡','轉帳','電子支付','其他'].map(m=><option key={m} value={m}>{m||'未指定'}</option>)}</select></label>}
-  {!id&&<small className="full amount-precision-note">{method==='信用卡'?'請選擇刷卡帳戶。若尚未建卡，可稍後至「帳戶與資產」新增。':''}未指定帳戶的收支不計入資產。</small>}
+  {!id&&<small className="full amount-precision-note">{method==='信用卡'?'請選擇刷卡帳戶。若尚未建卡，可稍後至「帳戶」新增。':''}未指定帳戶的收支不計入資產。</small>}
  </>;
 }

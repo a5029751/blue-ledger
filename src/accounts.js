@@ -13,7 +13,7 @@ export const transfersOf = data => data.transfers ?? [];
 export function enableAccounts(data) {
   data.accounts = accountsOf(data);
   data.transfers = transfersOf(data);
-  data.version = 4;
+  data.version = Math.max(4, data.version);
 }
 
 export function portfolio(data) {

@@ -1,9 +1,9 @@
 import {useRef,useState} from 'react';
 import {useApp} from './context.jsx';
-import {today,money} from './core.js';
+import {today} from './core.js';
 import {integer,absAmount,amountToDecimal} from './amounts.js';
 import {portfolio,ACCOUNT_TYPES,transfersOf,setArchived} from './accounts.js';
-import {RecordList} from './components.jsx';
+import {RecordList,Heading} from './components.jsx';
 import './accounts.css';
 
 const paths={
@@ -23,27 +23,19 @@ function fullMoney(n){
  const [whole,frac]=amountToDecimal(absAmount(n),true).split('.');
  return (integer(n)<0n?'−':'')+'$'+BigInt(whole).toLocaleString('en-US')+'.'+frac;
 }
-function Snapshot({summary,compact=false}){
- const [exact,setExact]=useState(false);
- const {data,setPage,setLedgerTab}=useApp();
- const format=exact?fullMoney:money;
- return <section className={'card asset-snapshot'+(compact?' asset-shortcut':'')} aria-label="目前資產摘要">
-  <div className="asset-top"><span className="asset-caption"><AccountGlyph type="cash" size={20}/>目前淨資產</span>
-  {compact?<button type="button" className="text-button" onClick={()=>{setLedgerTab('accounts');setPage('ledger');}}>帳戶與資產 <AccountGlyph type="arrow" size={16}/></button>:<button type="button" className="text-button" aria-pressed={exact} onClick={()=>setExact(!exact)}>{exact?'顯示縮寫':'顯示完整金額'}</button>}</div>
+function Snapshot({summary}){
+ const {money}=useApp();
+ return <section className="card asset-snapshot" aria-label="目前資產摘要">
+  <div className="asset-caption"><AccountGlyph type="cash" size={20}/>目前淨資產</div>
   <div className="asset-values">
-   <strong title={fullMoney(summary.net)}>{format(summary.net)}</strong>
-   <div><span>總資產</span><b title={fullMoney(summary.assets)}>{format(summary.assets)}</b></div>
-   <div><span>總負債</span><b title={fullMoney(summary.liabilities)}>{format(summary.liabilities)}</b></div>
+   <strong title={fullMoney(summary.net)}>{money(summary.net)}</strong>
+   <div><span>總資產</span><b title={fullMoney(summary.assets)}>{money(summary.assets)}</b></div>
+   <div><span>總負債</span><b title={fullMoney(summary.liabilities)}>{money(summary.liabilities)}</b></div>
   </div>
-  {compact&&data.records.some(r=>!r.accountId)&&<p>未指定帳戶的收支尚未計入資產，可在「收支明細」補選帳戶。</p>}
-  {!compact&&<p>截至 {today().replaceAll('-',' / ')} · 新臺幣 TWD · 含期初餘額與已入帳收支</p>}
+  <p>截至 {today().replaceAll('-',' / ')} · 含期初餘額與已入帳收支</p>
  </section>;
 }
-export function AssetShortcut(){
- const {data}=useApp();
- return <Snapshot compact summary={portfolio(data)}/>;
-}
-function AccountRow({account:a,selected,choose,pay}){
+function AccountRow({account:a,selected,choose,pay,showHistory}){
  const {openModal,mutate,notify}=useApp();
  const debt=integer(a.balance)<0n,card=a.type==='credit';
  function archive(){
@@ -56,15 +48,16 @@ function AccountRow({account:a,selected,choose,pay}){
    <span className="account-identity"><strong>{a.name}</strong><small>{ACCOUNT_TYPES[a.type]}{a.archived?' · 已封存':''}</small></span>
    <span className="account-figure"><strong>{fullMoney(a.balance)}</strong><small>{debt?(card?'待繳卡費':'負餘額'):card?(integer(a.balance)>0n?'溢繳餘額':'已結清'):'帳戶餘額'}</small></span>
   </button>
-  <div className="account-actions">
+  {selected&&<div className="account-actions">
+   <button className="account-jump text-button" type="button" onClick={showHistory}>查看明細 ↓</button>
    {!a.archived&&card&&debt&&<button type="button" className="soft" onClick={()=>pay(a.id)}>記錄還款</button>}
    <button type="button" className="text-button" onClick={()=>openModal({kind:'account',id:a.id})} aria-label={'編輯帳戶 '+a.name}>編輯</button>
    <button type="button" className="text-button" onClick={archive} aria-label={(a.archived?'恢復':'封存')+'帳戶 '+a.name}>{a.archived?'恢復':'封存'}</button>
-  </div>
+  </div>}
  </div>;
 }
 function TransferRow({transfer:t,byId,account}){
- const {openModal}=useApp();
+ const {openModal,money}=useApp();
  const from=byId.get(t.from),to=byId.get(t.to),repay=to.type==='credit';
  const label=repay?'信用卡還款':'帳戶轉帳';
  return <div className="transfer-row">
@@ -75,7 +68,7 @@ function TransferRow({transfer:t,byId,account}){
  </div>;
 }
 export default function Accounts(){
- const {data,openModal,setLedgerTab,setFilters,setLimit,setPage,setMonth}=useApp();
+ const {data,openModal,showRules,showRecords,setMonth}=useApp();
  const history=useRef(null);
  const summary=portfolio(data),accounts=summary.accounts,byId=new Map(accounts.map(a=>[a.id,a]));
  const active=accounts.filter(a=>!a.archived),archived=accounts.filter(a=>a.archived);
@@ -92,13 +85,12 @@ export default function Accounts(){
  }
  function showUnassigned(){
   setMonth(unassigned.reduce((latest,r)=>r.date>latest?r.date:latest,'').slice(0,7));
-  setFilters({type:'',category:'',query:'',account:'unassigned'});setLimit(50);setLedgerTab('records');setPage('ledger');
+  showRecords({account:'unassigned'});
  }
- function row(a){return <AccountRow key={a.id} account={a} selected={selected===a.id} pay={to=>openTransfer(true,to)} choose={()=>{
+ function row(a){return <AccountRow key={a.id} account={a} showHistory={()=>history.current?.scrollIntoView({block:'start'})} selected={selected===a.id} pay={to=>openTransfer(true,to)} choose={()=>{
    setSelected(selected===a.id?null:a.id);setCount(20);
-   if(matchMedia('(max-width:900px)').matches)requestAnimationFrame(()=>history.current?.scrollIntoView({block:'start'}));
   }}/>;}
- return <div className="accounts-panel">
+ return <><Heading title="帳戶"/><div className="accounts-panel">
   <Snapshot summary={summary}/>
   <div className="accounts-controls">
    <button className="primary" onClick={()=>openModal({kind:'account'})}>＋ 新增帳戶</button>
@@ -108,12 +100,12 @@ export default function Accounts(){
   {(unassigned.length>0||rules.length>0)&&<div className="account-notice notice">
     <div>未指定帳戶的收支仍列入月報與年報，暫不計入資產。可從明細或固定規則指定帳戶。</div>
     {unassigned.length>0&&<button className="text-button" onClick={showUnassigned}>按月查看未指定收支（共 {unassigned.length} 筆） ↗</button>}
-    {rules.length>0&&<button className="text-button" onClick={()=>setLedgerTab('rules')}>查看固定規則（{rules.length} 筆未指定） ↗</button>}
+    {rules.length>0&&<button className="text-button" onClick={showRules}>查看固定規則（{rules.length} 筆未指定） ↗</button>}
   </div>}
   <div className="accounts-layout">
    <section className="card account-list">
     <div className="section-head"><h2>我的帳戶</h2><span className="pill">{active.length} 個使用中</span></div>
-    <p className="subtitle">點選帳戶查看收支與轉帳紀錄。</p>
+    <p className="subtitle">點選帳戶查看明細、編輯或封存。</p>
     {active.map(row)}
     {archived.length>0&&<details><summary>已封存 · {archived.length}</summary>{archived.map(row)}</details>}
    </section>
@@ -126,5 +118,5 @@ export default function Accounts(){
     {Math.max(records.length,transfers.length)>count&&<button className="load-more" onClick={()=>setCount(c=>c+20)}>載入更多</button>}
    </section>
   </div>
- </div>;
+ </div></>;
 }

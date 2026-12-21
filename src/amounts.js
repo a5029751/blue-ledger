@@ -56,3 +56,9 @@ export function money(value){
  const exact=amountToDecimal(value),negative=exact.startsWith('-'),[whole,fraction]=(negative?exact.slice(1):exact).split('.');
  return `${negative?'-':''}$${whole}${fraction?'.'+fraction.padEnd(2,'0'):''}`;
 }
+
+// Group the integer part without converting cents to floating point.
+export function fullMoney(value) {
+ const [whole,fraction]=amountToDecimal(absAmount(value),true).split('.');
+ return (integer(value)<0n?'−':'')+'$'+BigInt(whole).toLocaleString('en-US')+(fraction==='00'?'':'.'+fraction);
+}
