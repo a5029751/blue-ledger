@@ -1,7 +1,8 @@
 import FxSettings from './FxSettings.jsx';
 import {accountsOf} from './accounts.js';
 import {LineIcon} from './CategoryIcon.jsx';
-import {useRef,useState} from 'react';
+import {useRef,useState,useSyncExternalStore} from 'react';
+import DrivePanel from './DrivePanel.jsx';
 import {useApp} from './context.jsx';
 import {today,validate,csv} from './core.js';
 import {transferCsv,transfersOf} from './accounts.js';
@@ -22,20 +23,25 @@ function Row({label,path,caption,action,children,initial=false,disabled=false}){
   {expanded&&<div className="setting-content">{children}</div>}
  </div>;
 }
-export default function Settings(){const {data,demo,error,raw,store,notify,preferences,setPreference,openModal,toggleDemo,updateBusy,updateStatus,updateApp}=useApp(),fileRef=useRef(null);async function restore(e){const input=e.currentTarget,file=input.files[0];if(!file)return;try{if(file.size>20000000)throw Error('備份檔案過大，請選擇 20 MB 以下的檔案。');const next=validate(JSON.parse(await file.text()));if(next.records.some(r=>r.date>today()))throw Error('備份包含未來的實際收支，請確認日期。');if(!confirm(`此備份有 ${next.records.length} 筆紀錄、${next.rules.length} 個固定規則、${next.accounts?.length||0} 個已存帳戶、${transfersOf(next).length} 筆轉帳與還款。還原將取代${demo?'示範':'目前'}帳本，建議先下載現有備份。確定還原？`))return;store.restore(next);store.sync();notify('備份已還原。');}catch(err){notify(err.message||'無法讀取備份。');}finally{input.value='';}}
+export default function Settings(){const {data,demo,error,raw,store,drive,notify,preferences,setPreference,openModal,toggleDemo,updateBusy,updateStatus,updateApp}=useApp(),fileRef=useRef(null);async function restore(e){const input=e.currentTarget,file=input.files[0];if(!file)return;try{if(file.size>20000000)throw Error('備份檔案過大，請選擇 20 MB 以下的檔案。');const next=validate(JSON.parse(await file.text()));if(next.records.some(r=>r.date>today()))throw Error('備份包含未來的實際收支，請確認日期。');if(!confirm(`此備份有 ${next.records.length} 筆紀錄、${next.rules.length} 個固定規則、${next.accounts?.length||0} 個已存帳戶、${transfersOf(next).length} 筆轉帳與還款。還原將取代${demo?'示範':'目前'}帳本，建議先下載現有備份。確定還原？`))return;drive.localImport();store.restore(next);store.sync();notify('備份已還原。');}catch(err){notify(err.message||'無法讀取備份。');}finally{input.value='';}}
+ const cloud=useSyncExternalStore(drive.subscribe,drive.getSnapshot);
  const accounts=accountsOf(data).filter(a=>!a.archived);
  const current=accounts.find(a=>a.id===preferences.account);
  return <><Heading title="設定"/>
  <div className="settings-layout">
   <Group title="帳本資料">
    <Row label="備份與還原" initial={!!error} path="M4 5h16v15H4zM8 5V3h8v2M12 9v7m-3-3 3 3 3-3">
-    <p className="settings-note">帳本僅保存在此瀏覽器。更換裝置或清除瀏覽器前，請下載備份。</p>
+    <p className="settings-note">帳本保存在此瀏覽器。更換裝置或清除瀏覽器前，請先下載備份或確認雲端同步成功。</p>
     <fieldset className="settings-actions" disabled={updateBusy}>
      {error&&<button onClick={()=>download(raw||'','Pocketa-原始資料.txt','text/plain')}>下載未處理原始資料</button>}
      <button onClick={()=>{download(JSON.stringify(data,null,2),'Pocketa'+(demo?'-示範':'')+'-備份-'+today()+'.json','application/json');notify('已準備下載完整備份。');}}>下載完整備份（含固定規則）</button>
      <button onClick={()=>fileRef.current.click()}>從備份還原</button>
     </fieldset>
     <input ref={fileRef} type="file" id="restore-file" accept="application/json,.json" hidden onChange={restore}/>
+   </Row>
+   <Row label="Google Drive 同步" caption={demo?'範例停用':cloud.busy?'處理中':cloud.conflict?'待確認':cloud.automatic?'自動同步':cloud.account?'已連動':'未連動'}
+    path="M7 18H6a4.5 4.5 0 0 1-.4-9A6.5 6.5 0 0 1 18 8a5 5 0 0 1 0 10h-1M12 21V11m-4 4 4-4 4 4">
+    <DrivePanel cloud={cloud}/>
    </Row>
    <Row label="匯出資料" caption="CSV" path="M4 13v7h16v-7M12 16V3m-5 5 5-5 5 5">
     <fieldset className="settings-actions" disabled={updateBusy}>
@@ -61,7 +67,7 @@ export default function Settings(){const {data,demo,error,raw,store,notify,prefe
    <Row label="幣別換算" path="M3 8h17l-4-4M21 16H4l4 4"><FxSettings/></Row>
    <Row label={demo?'結束示範模式':'查看範例帳本'} path="M5 3h14v18H5zM9 8h6M9 12h6M9 16h4" action={toggleDemo} disabled={updateBusy}/>
    <Row label="版本更新" caption={'v'+RELEASE.version} path="M4 11a8 8 0 1 1 2 7M4 4v7h7" initial={updateStatus.startsWith('已完成更新')||updateStatus.startsWith('新版仍在')}>
-    <p className="settings-note">{RELEASE.date} · 月與年報表合併，記一筆支援一次、每月與每年。帳戶與明細可直接切換。</p>
+    <p className="settings-note">{RELEASE.date} · 可選擇連動 Google Drive，同步與還原完整帳本。不登入也能在本機記帳。</p>
     <button className="primary update-button" onClick={updateApp} disabled={updateBusy} aria-busy={updateBusy}>{updateBusy?'正在檢查與更新…':'檢查並更新'}</button>
     <p className="settings-note" role="status">{updateStatus}</p>
    </Row>

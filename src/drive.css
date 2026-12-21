@@ -1,0 +1,14 @@
+.drive-panel,.drive-panel form{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;min-width:0}
+.drive-panel{border:0;margin:0;padding:0;color:var(--quiet);font-size:14px;line-height:1.6;overflow-wrap:anywhere}
+.drive-panel p,.drive-panel small{margin:0}
+.drive-panel small,.drive-panel p{font-size:13px}
+.drive-panel strong,.drive-panel label,.drive-panel summary{color:#111;font-weight:550}
+.drive-panel button{min-width:0;min-height:44px;white-space:normal}
+.drive-panel .drive-notice{background:var(--mist);padding:10px 12px;border-radius:10px;color:#203654}
+.drive-panel a{color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+.drive-panel input,.drive-panel select{font-size:16px;max-width:100%;min-height:44px}
+.drive-panel .drive-switch,.drive-history{display:flex;gap:9px;align-items:center}
+.drive-panel input[type=checkbox]{width:18px;height:18px;min-height:0;flex-shrink:0;accent-color:var(--accent)}
+.drive-history{justify-content:space-between;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:6px}
+.drive-config summary{padding:10px 0;cursor:pointer}
+.drive-config p,.drive-config a{display:block;margin-bottom:12px}

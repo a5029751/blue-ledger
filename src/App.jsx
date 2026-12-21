@@ -1,6 +1,7 @@
 import {useCallback,useEffect,useRef,useState,useSyncExternalStore} from 'react';
 import {AppContext} from './context.jsx';
 import {createLedgerStore,STORAGE_KEY} from './store.js';
+import {createDriveSync} from './drive-sync.js';
 import {LineIcon} from './CategoryIcon.jsx';
 import Accounts from './Accounts.jsx';
 import {fullMoney,money as shortMoney} from './amounts.js';
@@ -27,6 +28,8 @@ function readPreferences(){
 }
 export default function App(){
  const [store]=useState(()=>createLedgerStore(localStorage)),snapshot=useSyncExternalStore(store.subscribe,store.getSnapshot);
+ const [drive]=useState(()=>createDriveSync(store,localStorage));
+ useEffect(()=>drive.watch(),[drive]);
  const [page,setPageState]=useState(()=>new URL(location.href).searchParams.has('updated')?'settings':Object.hasOwn(screens,location.hash.slice(1))?location.hash.slice(1):'overview');
  const [month,setMonthState]=useState(today().slice(0,7));
  const [filters,setFilters]=useState(emptyFilters),[limit,setLimit]=useState(50),[modal,setModal]=useState(null),[toast,setToast]=useState('');
@@ -60,7 +63,7 @@ export default function App(){
  useEffect(()=>{
   setFilters(f=>f.account&&f.account!=='unassigned'&&!accountsOf(snapshot.data).some(a=>a.id===f.account)?{...f,account:''}:f);
  },[snapshot.data]);
- const value={...snapshot,accountName:id=>accountNames.get(id)||'未指定帳戶',store,page,setPage,month,setMonth,
+ const value={...snapshot,accountName:id=>accountNames.get(id)||'未指定帳戶',store,drive,page,setPage,month,setMonth,
   filters,setFilters,limit,setLimit,modal,dirty,openModal,closeModal,openEntry,notify,mutate,showRecords,showRules,
   money,preferences,setPreference,toggleDemo,updateBusy,updateStatus,updateApp,categoryName:id=>snapshot.data.categories.find(c=>c.id===id)?.name||'未分類'};
  const Screen=screens[page];
