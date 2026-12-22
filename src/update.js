@@ -1,4 +1,4 @@
-export const RELEASE={version:'2.6.1',build:35,date:'2026-12-22'};
+export const RELEASE={version:'2.7.0',build:36,date:'2026-12-22'};
 export async function checkRelease(base,request=fetch){
  const url=new URL('./version.json',base);url.searchParams.set('check',Date.now());
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);

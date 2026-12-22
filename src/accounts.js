@@ -51,6 +51,7 @@ export function upsertAccount(data, account) {
   const archived = old?.archived ?? false;
   if (account.archived !== undefined && account.archived !== archived) throw Error('請使用封存或恢復功能變更帳戶狀態。');
   const next = {id, name, type:account.type, opening:account.opening, archived};
+  if (old?.creditGroupId) next.creditGroupId = old.creditGroupId;
   if (!validAccount(next)) throw Error('請確認帳戶類型與期初餘額。');
   if (!old && list.length >= 1000) throw Error('帳戶已達數量上限。');
   enableAccounts(data);
@@ -85,6 +86,11 @@ export function upsertTransfer(data, transfer) {
     if (!account || (account.archived && old?.[side] !== key)) throw Error('請選擇可用的帳戶。');
   }
   const next = {id, from, to, amount, date, note};
+  if (transfer.billMonth !== undefined) {
+    if (!data.cardBills?.some(b => b.accountId === to && b.month === transfer.billMonth))
+      throw Error('找不到這張卡的指定帳單。');
+    next.billMonth=transfer.billMonth;
+  }
   if (!validTransfer(next, today())) throw Error('請確認轉帳金額、備註與日期，日期不可晚於今天。');
   if (!old && list.length >= 100000) throw Error('轉帳已達數量上限。');
   enableAccounts(data);
@@ -102,10 +108,10 @@ export function removeTransfer(data, id) {
 export function transferCsv(data) {
   const accounts = new Map(accountsOf(data).map(a => [a.id,a]));
   return csvDocument([
-    ['日期','類型','轉出帳戶','轉入帳戶','金額 TWD','備註'],
+    ['日期','類型','轉出帳戶','轉入帳戶','金額 TWD','備註','帳單月份'],
     ...transfersOf(data).slice().sort((a,b) => a.date.localeCompare(b.date)).map(t => [
       t.date, accounts.get(t.to).type === 'credit' ? '信用卡還款' : '轉帳',
-      accounts.get(t.from).name, accounts.get(t.to).name, amountToDecimal(t.amount,true), t.note
+      accounts.get(t.from).name, accounts.get(t.to).name, amountToDecimal(t.amount,true), t.note,t.billMonth||''
     ])
   ]);
 }

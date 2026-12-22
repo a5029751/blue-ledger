@@ -1,5 +1,5 @@
 import {validFx,validRates} from './fx.js';
-import {integer,compact,validAmount,amountToDecimal} from './amounts.js';
+import {integer,compact,validAmount,amountToDecimal,MAX_AMOUNT_DIGITS} from './amounts.js';
 export {cents,money} from './amounts.js';
 export const TYPES=['expense','income'];
 export const names={expense:['餐飲','交通','購物','生活用品','娛樂','醫療','教育','居住','水電瓦斯','通訊','保險','人情禮物','其他'],income:['薪資','獎金','兼職','接案','利息','禮金','津貼','租金','其他收入']};
@@ -33,11 +33,59 @@ function validOpening(n) {
 export function validAccount(a) {
   return a && validId(a.id) && str(a.name,40) && a.name.trim() === a.name && !!a.name &&
     typeof a.type === 'string' && Object.hasOwn(ACCOUNT_TYPES,a.type) &&
+    (a.creditGroupId === undefined || (a.type === 'credit' && str(a.creditGroupId,205) && !!a.creditGroupId)) &&
     validOpening(a.opening) && typeof a.archived === 'boolean';
 }
+const validBillMonth = m => str(m,7) && /^\d{4}-(0[1-9]|1[0-2])$/.test(m) && m >= '1900-01' && m <= '2200-12';
 export function validTransfer(t,now) {
   return t && validId(t.id) && validId(t.from) && validId(t.to) && t.from !== t.to &&
+    (t.billMonth === undefined || validBillMonth(t.billMonth)) &&
     validAmount(t.amount) && validDate(t.date) && t.date <= now && str(t.note,500);
+}
+const nonnegativeAmount = n => n === 0 || n === '0' || validAmount(n);
+function validAnchor(value) {
+  // A balance may aggregate many individual amounts and exceed the per-entry limit.
+  if (typeof value === 'number') return Number.isSafeInteger(value);
+  if (typeof value !== 'string') return false;
+  const digits = value.startsWith('-') ? value.slice(1) : value;
+  return value === '0' || (digits.length <= MAX_AMOUNT_DIGITS+12 && /^[1-9]\d*$/.test(digits));
+}
+function validCardData(data,accounts) {
+  if (data.version < 6) {
+    return data.cardGroups === undefined && data.cardBills === undefined &&
+      !data.accounts?.some(a => a.creditGroupId !== undefined) &&
+      !data.transfers?.some(t => t.billMonth !== undefined);
+  }
+  if (!Array.isArray(data.cardGroups) || data.cardGroups.length > accounts.size ||
+      !Array.isArray(data.cardBills) || data.cardBills.length > 100000) return false;
+  const members = new Map();
+  for (const account of accounts.values()) {
+    const key = account.creditGroupId;
+    if (key === undefined) continue;
+    if (!members.has(key)) members.set(key,[]);
+    members.get(key).push(account.id);
+  }
+  for (const group of data.cardGroups) {
+    const ids = members.get(group?.id);
+    if (!ids || !str(group.issuer,40) || !group.issuer || group.issuer.trim() !== group.issuer ||
+        typeof group.shared !== 'boolean' ||
+        (group.shared ? group.id !== 'bank:'+group.issuer : ids.length !== 1 || group.id !== 'solo:'+ids[0]) ||
+        (group.day !== null && (!Number.isInteger(group.day) || group.day < 1 || group.day > 31)) ||
+        (group.limit !== null && !validAmount(group.limit)) ||
+        (group.available !== null && !nonnegativeAmount(group.available)) ||
+        !validAnchor(group.anchor)) return false;
+    if (group.available === null ? integer(group.anchor) !== 0n :
+        group.limit !== null && integer(group.available) > integer(group.limit)) return false;
+    members.delete(group.id);
+  }
+  if (members.size) return false;
+  const bills = new Set();
+  for (const bill of data.cardBills) {
+    if (!accounts.get(bill?.accountId)?.creditGroupId || !validBillMonth(bill.month) ||
+        bill.id !== bill.accountId+'@'+bill.month || bills.has(bill.id) || !nonnegativeAmount(bill.amount)) return false;
+    bills.add(bill.id);
+  }
+  return data.transfers.every(t => t.billMonth === undefined || bills.has(t.to+'@'+t.billMonth));
 }
 // A paused rule may resume. An expired rule with unprocessed dates must catch up first.
 export function ruleUsesAccount(r,now) {
@@ -46,7 +94,7 @@ export function ruleUsesAccount(r,now) {
 
 export function validate(data) {
   const fail = () => {throw Error('備份格式或內容不正確，原資料未變更。');};
-  if (!data || ![1,2,3,4,5].includes(data.version) ||
+  if (!data || ![1,2,3,4,5,6].includes(data.version) ||
       !['records','rules','categories','skipped'].every(k => Array.isArray(data[k])) ||
       data.records.length > 100000 || data.rules.length > 2000 || data.categories.length > 1000) fail();
   if (data.rates !== undefined && (!validRates(data.rates) || data.version < 3)) fail();
@@ -68,6 +116,7 @@ export function validate(data) {
       ids.add(t.id);
     }
   } else if (data.accounts !== undefined || data.transfers !== undefined) fail();
+  if (!validCardData(data,accounts)) fail();
   const categories = new Map();
   for (const c of data.categories) {
     if (!c || !str(c.id) || !c.id || categories.has(c.id) || !str(c.name,40) || !c.name.trim() ||

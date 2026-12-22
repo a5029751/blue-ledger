@@ -4,6 +4,7 @@ import {today} from './core.js';
 import {integer,absAmount,amountToDecimal} from './amounts.js';
 import {portfolio,ACCOUNT_TYPES,transfersOf,setArchived} from './accounts.js';
 import {RecordList,Heading} from './components.jsx';
+import CardStatements from './CardStatements.jsx';
 import './accounts.css';
 
 const paths={
@@ -46,12 +47,12 @@ function AccountRow({account:a,selected,choose,pay,showHistory}){
   <button type="button" className="account-pick" aria-pressed={selected} onClick={choose} aria-label={'查看 '+a.name+' 明細，餘額 '+fullMoney(a.balance)}>
    <span className={'symbol account-symbol '+a.type}><AccountGlyph type={a.type}/></span>
    <span className="account-identity"><strong>{a.name}</strong><small>{ACCOUNT_TYPES[a.type]}{a.archived?' · 已封存':''}</small></span>
-   <span className="account-figure"><strong>{fullMoney(a.balance)}</strong><small>{debt?(card?'待繳卡費':'負餘額'):card?(integer(a.balance)>0n?'溢繳餘額':'已結清'):'帳戶餘額'}</small></span>
+   <span className="account-figure"><strong>{fullMoney(a.balance)}</strong><small>{debt?(card?'帳戶欠款':'負餘額'):card&&integer(a.balance)>0n?'溢繳餘額':'帳戶餘額'}</small></span>
   </button>
   {selected&&<div className="account-actions">
    <button className="account-jump text-button" type="button" onClick={showHistory}>查看明細 ↓</button>
    {!a.archived&&card&&debt&&<button type="button" className="soft" onClick={()=>pay(a.id)}>記錄還款</button>}
-   <button type="button" className="text-button" onClick={()=>openModal({kind:'account',id:a.id})} aria-label={'編輯帳戶 '+a.name}>編輯</button>
+   <button type="button" className="text-button" onClick={()=>openModal({kind:'account',id:a.id,type:a.type})} aria-label={'編輯帳戶 '+a.name}>編輯</button>
    <button type="button" className="text-button" onClick={archive} aria-label={(a.archived?'恢復':'封存')+'帳戶 '+a.name}>{a.archived?'恢復':'封存'}</button>
   </div>}
  </div>;
@@ -62,7 +63,7 @@ function TransferRow({transfer:t,byId,account}){
  const label=repay?'信用卡還款':'帳戶轉帳';
  return <div className="transfer-row">
   <span className="symbol"><AccountGlyph type={repay?'credit':'transfer'} size={20}/></span>
-  <div className="record-info"><strong>{from.name} → {to.name}</strong><small>{t.date} · {label}{t.note&&<><br/>{t.note}</>}</small></div>
+  <div className="record-info"><strong>{from.name} → {to.name}</strong><small>{t.date} · {label}{t.billMonth&&' · '+t.billMonth+' 帳單'}{t.note&&<><br/>{t.note}</>}</small></div>
   <span className="record-amount" title={fullMoney(t.amount)}>{account?(account.id===t.from?'− ':'+ '):''}{money(t.amount)}</span>
   <button className="record-edit" onClick={()=>openModal({kind:'transfer',id:t.id,repay})} aria-label={'編輯'+label+' '+from.name+' 至 '+to.name}>編輯</button>
  </div>;
@@ -73,15 +74,16 @@ export default function Accounts(){
  const summary=portfolio(data),accounts=summary.accounts,byId=new Map(accounts.map(a=>[a.id,a]));
  const active=accounts.filter(a=>!a.archived),archived=accounts.filter(a=>a.archived);
  const [selected,setSelected]=useState(null),[count,setCount]=useState(20);
+ const [cards,setCards]=useState(false);
  const account=byId.get(selected);
  const transfers=transfersOf(data).filter(t=>!account||t.from===account.id||t.to===account.id).slice().reverse().sort((a,b)=>b.date.localeCompare(a.date));
  const unassigned=data.records.filter(r=>!r.accountId),rules=data.rules.filter(r=>!r.accountId&&r.status!=='ended');
  const records=account?data.records.filter(r=>r.accountId===account.id).reverse().sort((a,b)=>b.date.localeCompare(a.date)):[];
  const credit=active.some(a=>a.type==='credit'),canPay=credit&&active.some(a=>a.type!=='credit');
- function openTransfer(repay,to){
+ function openTransfer(repay,to,billMonth){
   if((repay&&!canPay)||active.length<2){
    openModal({kind:'account',type:repay&&!credit?'credit':'bank',reason:repay?'還款需要一個付款帳戶和一張信用卡，請先新增缺少的帳戶。':'轉帳需要兩個帳戶，請先新增另一個帳戶。'});
-  }else openModal({kind:'transfer',repay,to});
+  }else openModal({kind:'transfer',repay,to,billMonth});
  }
  function showUnassigned(){
   setMonth(unassigned.reduce((latest,r)=>r.date>latest?r.date:latest,'').slice(0,7));
@@ -90,7 +92,12 @@ export default function Accounts(){
  function row(a){return <AccountRow key={a.id} account={a} showHistory={()=>history.current?.scrollIntoView({block:'start'})} selected={selected===a.id} pay={to=>openTransfer(true,to)} choose={()=>{
    setSelected(selected===a.id?null:a.id);setCount(20);
   }}/>;}
- return <><Heading title="帳戶"/><div className="accounts-panel">
+ const heading=<Heading title="帳戶" control={<nav className="account-nav segmented" aria-label="帳戶管理">
+  <button type="button" aria-pressed={!cards} onClick={()=>setCards(false)}>我的帳戶</button>
+  <button type="button" aria-pressed={cards} onClick={()=>setCards(true)}>信用卡帳單</button>
+ </nav>}/>;
+ if(cards)return <>{heading}<CardStatements accounts={accounts} pay={(to,m)=>openTransfer(true,to,m)}/></>;
+ return <>{heading}<div className="accounts-panel">
   <Snapshot summary={summary}/>
   <div className="accounts-controls">
    <button className="primary" onClick={()=>openModal({kind:'account'})}>＋ 新增帳戶</button>

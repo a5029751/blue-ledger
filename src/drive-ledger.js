@@ -55,16 +55,33 @@ function mergeRows(base,local,cloud,key){
  }
  return merged;
 }
+function creditMembers(data){
+ const groups=new Map();
+ for(const a of data.accounts||[]){
+  if(!a.creditGroupId)continue;
+  if(!groups.has(a.creditGroupId))groups.set(a.creditGroupId,[]);
+  groups.get(a.creditGroupId).push(a.id);
+ }
+ for(const ids of groups.values())ids.sort();
+ return groups;
+}
 export function mergeLedgers(base,local,cloud){
- if(equal(local,cloud)||equal(base,local))return cloud;
- if(equal(base,cloud))return local;
- if(!base)return null;
  try{
+  if(equal(local,cloud)||equal(base,local))return validate(cloud);
+  if(equal(base,cloud))return validate(local);
+  if(!base)return null;
   const result={...local,version:Math.max(local.version,cloud.version)};
-  for(const field of ['categories','records','rules','skipped','accounts','transfers']){
+  for(const field of ['categories','records','rules','skipped','accounts','transfers','cardGroups','cardBills']){
    if(!local[field]&&!cloud[field])continue;
    const key=field==='skipped'?v=>v:field==='records'?r=>r.occurrence?'occ:'+r.occurrence:'id:'+r.id:r=>r.id;
    result[field]=mergeRows(base[field],local[field],cloud[field],key);
+  }
+  // Identical reference balances may have been calculated from different cards.
+  // Concurrent changes to the membership of a manually reconciled pool need review.
+  const manual=result.cardGroups?.filter(g=>g.shared&&g.available!==null);
+  if(manual?.length){
+   const [b,l,c]=[base,local,cloud].map(creditMembers);
+   for(const {id} of manual)pick(b.get(id),l.get(id),c.get(id));
   }
   if(local.rates||cloud.rates)result.rates=pick(base.rates,local.rates,cloud.rates);
   return validate(result);

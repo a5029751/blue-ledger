@@ -1,0 +1,111 @@
+/* Account sub-navigation and issuer disclosures. */
+.account-nav.segmented{max-width:100%;flex-wrap:wrap}
+.account-nav.segmented button{white-space:nowrap;min-height:40px;padding-inline:16px}
+.credit-page,.credit-form,.credit-context{min-width:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.credit-page button{min-height:42px}
+.credit-toolbar,.bill-month,.pool-title,.credit-usage,.bill-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.credit-toolbar{margin:0 0 15px}
+.credit-toolbar>.primary{font-size:14px}
+.bill-month{gap:2px;margin-left:-5px}
+.bill-month button:not(.month-select){background:transparent;display:grid;place-items:center;min-width:34px;border:0;padding:5px;color:var(--accent)}
+.bill-month button:hover{background:#ffffff90}
+.bill-month .month-select{padding:3px 5px}
+.credit-summary.card{padding:23px 26px 18px;background:linear-gradient(112deg,#e6effe,#f9fcff)}
+.credit-totals,.pool-values{display:grid;grid-template-columns:minmax(0,1.35fr) repeat(2,minmax(0,1fr));align-items:center;gap:18px}
+.credit-totals>div+div{border-left:1px solid #cbd9eb;padding-left:24px}
+.credit-totals>div>span,.credit-page small,.credit-summary p,.credit-empty p,.credit-form .credit-hint,.credit-context{color:var(--quiet);font-size:13px;line-height:1.6}
+.credit-totals strong,.credit-totals b,.pool-values b,.bill-remaining b,.issuer-total b,.bill-info small,.issuer-main small{display:block;margin-top:4px}
+.credit-totals strong{font-size:clamp(29px,4vw,39px);letter-spacing:-.025em}
+.credit-totals b{font-size:22px}
+.credit-summary p{margin:16px 0 0;font-size:12px}
+.credit-empty.card{padding:clamp(16px,4vw,26px)}
+.credit-empty h2,.credit-empty summary{display:flex;align-items:center;gap:10px}
+.credit-empty h2 svg{color:var(--accent)}
+.credit-empty p{margin:10px 0 18px;line-height:1.75}
+.issuer-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.issuer-choices button{font-weight:600;color:var(--accent);min-height:48px;font-size:14px;padding:8px 4px}
+.credit-empty summary{list-style:none;justify-content:center;color:var(--accent);cursor:pointer;margin-top:12px;min-height:44px;font-weight:600;font-size:14px}
+.credit-empty summary::-webkit-details-marker{display:none}
+.credit-empty [open] summary svg{transform:rotate(180deg)}
+.credit-empty [open] summary{margin-bottom:10px}
+@media(max-width:560px){.issuer-choices{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}}
+.issuer-nav{display:grid;gap:13px;margin-top:16px;grid-template-columns:minmax(0,1fr)}
+.issuer-section summary{list-style:none;display:grid;align-items:center;gap:14px;cursor:pointer;grid-template-columns:auto minmax(0,1fr) minmax(0,auto) auto;padding:18px 24px}
+.issuer-section summary::-webkit-details-marker{display:none}
+.issuer-section summary:hover{background:#f7faff}
+.issuer-section[open] .issuer-arrow{transform:rotate(180deg)}
+.issuer-mark{display:grid;place-items:center;background:var(--mist);color:var(--accent);width:42px;height:42px;border-radius:13px}
+.issuer-arrow{color:var(--accent)}
+.issuer-main strong{font-size:17px}
+.issuer-total,.bill-remaining{text-align:right}
+.issuer-total b{font-size:19px}
+.issuer-content{padding:0 24px 10px}
+.credit-group+.credit-group{margin-top:12px}
+.credit-pool{padding:6px 18px 14px;border-radius:14px;background:#f1f6fe}
+.pool-title{font-size:14px;margin-bottom:3px}
+.pool-title button{padding:3px 0}
+.pool-values{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.pool-values b{font-size:18px;margin-top:1px}
+.pool-values>div:last-child{text-align:right}
+.credit-meter{height:6px;border-radius:5px;background:#dce6f4;overflow:hidden;margin:14px 0 5px}
+.credit-meter i{display:block;height:100%;border-radius:inherit;background:var(--accent)}
+.credit-usage small{font-size:12px}
+.credit-page .credit-over{color:#973926;display:block;margin-top:6px}
+.bill-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,0.6fr) auto;align-items:center;padding:15px 0;gap:18px}
+.bill-row+.bill-row,.issuer-content>.same-bank{border-top:1px solid var(--line)}
+.bill-info strong,.bill-remaining b{font-size:16px}
+.bill-remaining strong{color:#236253;font-size:14px}
+.bill-actions{grid-column:3;justify-content:flex-end;gap:8px}
+.bill-actions button{font-size:13px;padding:8px 12px}
+.bill-actions .text-button{padding-inline:2px;margin-right:5px}
+.issuer-content>.same-bank{display:block;width:100%;border-radius:0;padding:13px 0 4px}
+.credit-form .form-grid{gap:12px}
+.credit-form input,.credit-form select{font-size:16px;min-height:44px;padding:10px}
+.credit-form input[readonly]{background:#eef3f9;color:#455c77}
+.credit-form .credit-hint,.credit-form .settings-note{font-size:12px;line-height:1.6}
+.credit-form .settings-note{margin:12px 0 0}
+.credit-context{font-size:14px;margin:0 0 14px}
+@media(max-width:760px){
+ .account-nav.segmented button{padding:5px 12px;font-size:13px}
+ .credit-toolbar{margin-bottom:12px;gap:6px}
+ .credit-toolbar>.primary{font-size:13px;padding:9px 12px}
+ .bill-month .month-select{font-size:15px}
+ .credit-summary.card{padding:17px 18px 14px}
+ .credit-totals{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .credit-totals>div:first-child{grid-column:1/-1}
+ .credit-totals>div+div{padding-left:15px}
+ .credit-totals>div:nth-child(2){border:0;padding-left:0}
+ .credit-totals b{font-size:18px}
+ .credit-summary p{margin-top:11px}
+ .issuer-nav{margin-top:12px;gap:10px}
+ .issuer-section summary{gap:9px;padding:15px}
+ .issuer-main strong,.issuer-total b{font-size:15px}
+ .issuer-mark{width:36px;height:36px;border-radius:11px}
+ .issuer-content{padding:0 14px 8px}
+ .credit-pool{padding:4px 12px 11px}
+ .credit-page small,.credit-totals>div>span{font-size:12px}
+ .pool-values{grid-template-columns:1fr 1fr auto;gap:8px}
+ .pool-values>div{min-width:0}
+ .pool-values b{font-size:14px}
+ .bill-row{grid-template-columns:minmax(0,1fr) minmax(0,auto);gap:9px;padding:12px 0}
+ .bill-actions{grid-column:1/-1;gap:7px}
+ .bill-actions .text-button{margin-right:auto}
+ .bill-actions button{font-size:13px;min-height:40px;padding:7px 10px}
+ .bill-info strong,.bill-remaining b{font-size:15px}
+ .pool-title{gap:2px}
+ .pool-title button{font-size:12px}
+}
+@media(max-width:365px){
+ .account-nav.segmented button{padding-inline:8px}
+ .credit-toolbar>.primary{padding-inline:8px}
+ .bill-month{gap:0}
+ .bill-month .month-select{padding-inline:0;font-size:14px}
+ .issuer-section summary{padding:13px 10px;gap:6px}
+ .issuer-content{padding-inline:10px}
+ .issuer-main strong,.issuer-total b{font-size:14px}
+ .issuer-section .issuer-mark{display:none}
+ .issuer-section summary{grid-template-columns:minmax(0,1fr) minmax(0,auto) auto}
+ .pool-values{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .pool-values>div:last-child{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between}
+ .bill-actions button{font-size:12px;padding-inline:7px}
+}
