@@ -1,4 +1,4 @@
-import {ACCOUNT_TYPES, validAccount, validTransfer, today, uid, csvDocument, ruleUsesAccount} from './core.js';
+import {ACCOUNT_TYPES, validAccount, validTransfer, today, uid, csvDocument, ruleUsesAccount, accountLabel} from './core.js';
 import {integer, compact, amountToDecimal} from './amounts.js';
 
 export {ACCOUNT_TYPES};
@@ -51,6 +51,9 @@ export function upsertAccount(data, account) {
   const archived = old?.archived ?? false;
   if (account.archived !== undefined && account.archived !== archived) throw Error('請使用封存或恢復功能變更帳戶狀態。');
   const next = {id, name, type:account.type, opening:account.opening, archived};
+  // Existing editors can omit the bank. Only an explicit empty choice clears it.
+  const bankName = account.bankName === undefined ? old?.bankName : account.bankName;
+  if (bankName !== undefined && bankName !== '') next.bankName = bankName;
   if (old?.creditGroupId) next.creditGroupId = old.creditGroupId;
   if (!validAccount(next)) throw Error('請確認帳戶類型與期初餘額。');
   if (!old && list.length >= 1000) throw Error('帳戶已達數量上限。');
@@ -111,7 +114,7 @@ export function transferCsv(data) {
     ['日期','類型','轉出帳戶','轉入帳戶','金額 TWD','備註','帳單月份'],
     ...transfersOf(data).slice().sort((a,b) => a.date.localeCompare(b.date)).map(t => [
       t.date, accounts.get(t.to).type === 'credit' ? '信用卡還款' : '轉帳',
-      accounts.get(t.from).name, accounts.get(t.to).name, amountToDecimal(t.amount,true), t.note,t.billMonth||''
+      accountLabel(accounts.get(t.from)), accountLabel(accounts.get(t.to)), amountToDecimal(t.amount,true), t.note,t.billMonth||''
     ])
   ]);
 }

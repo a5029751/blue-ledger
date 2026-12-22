@@ -87,7 +87,7 @@ function Records(){
    </select>
    <select aria-label="帳戶篩選" value={account} onChange={e=>filter({account:e.target.value})}>
     <option value="">全部帳戶</option>
-    {accountsOf(data).map(a=><option key={a.id} value={a.id}>{a.name}{a.archived?'（封存）':''}</option>)}
+    {accountsOf(data).map(a=><option key={a.id} value={a.id}>{accountName(a.id)}{a.archived?'（封存）':''}</option>)}
     <option value="unassigned">未指定帳戶</option>
    </select>
   </div>

@@ -4,7 +4,7 @@ import {LineIcon} from './CategoryIcon.jsx';
 import {useRef,useState,useSyncExternalStore} from 'react';
 import DrivePanel from './DrivePanel.jsx';
 import {useApp} from './context.jsx';
-import {today,validate,csv} from './core.js';
+import {today,validate,csv,accountLabel} from './core.js';
 import {transferCsv,transfersOf} from './accounts.js';
 import {RELEASE} from './update.js';
 import {Heading} from './components.jsx';
@@ -52,9 +52,9 @@ export default function Settings(){const {data,demo,error,raw,store,drive,notify
   </Group>
   <Group title="記帳偏好">
    <Row label="分類管理" action={()=>openModal({kind:'categories'})} disabled={updateBusy} path="M3 3h8l10 10-8 8L3 11ZM7 7h.1"/>
-   <Row label="預設帳戶" caption={current?.name||'自動選擇'} path="M3 6h18v14H3zM3 6l15-3v3M21 11h-6v4h6">
+   <Row label="預設帳戶" caption={current?accountLabel(current):'自動選擇'} path="M3 6h18v14H3zM3 6l15-3v3M21 11h-6v4h6">
     <select aria-label="預設帳戶" value={current?.id||''} onChange={e=>setPreference({account:e.target.value})}>
-     <option value="">自動選擇</option>{accounts.map(a=><option key={a.id} value={a.id}>{a.name}</option>)}
+     <option value="">自動選擇</option>{accounts.map(a=><option key={a.id} value={a.id}>{accountLabel(a)}</option>)}
     </select>
    </Row>
    <Row label="金額顯示" caption={preferences.compact?'縮寫':'完整金額'} path="M12 2v20m5-15c-1-4-10-4-10 1s10 3 10 8-9 5-10 1">
@@ -67,7 +67,7 @@ export default function Settings(){const {data,demo,error,raw,store,drive,notify
    <Row label="幣別換算" path="M3 8h17l-4-4M21 16H4l4 4"><FxSettings/></Row>
    <Row label={demo?'結束示範模式':'查看範例帳本'} path="M5 3h14v18H5zM9 8h6M9 12h6M9 16h4" action={toggleDemo} disabled={updateBusy}/>
    <Row label="版本更新" caption={'v'+RELEASE.version} path="M4 11a8 8 0 1 1 2 7M4 4v7h7" initial={updateStatus.startsWith('已完成更新')||updateStatus.startsWith('新版仍在')}>
-    <p className="settings-note">{RELEASE.date} · 帳戶新增信用卡帳單，可依銀行管理多張卡、共用額度與結帳日，並按月記錄卡費和還款。</p>
+    <p className="settings-note">{RELEASE.date} · 新增或編輯銀行存款帳戶時可直接選銀行。記收入、轉帳和還款時也能看到銀行名稱。</p>
     <button className="primary update-button" onClick={updateApp} disabled={updateBusy} aria-busy={updateBusy}>{updateBusy?'正在檢查與更新…':'檢查並更新'}</button>
     <p className="settings-note" role="status">{updateStatus}</p>
    </Row>

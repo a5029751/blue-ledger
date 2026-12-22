@@ -26,7 +26,7 @@
 .account-row.is-selected {border-radius:14px;background:#edf4fe;border-color:transparent;}
 .account-pick {display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,44%);align-items:center;gap:12px;text-align:left;width:100%;border:0;background:transparent;padding:4px 0;}
 .account-identity strong,.account-figure strong {display:block;font-size:15px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
-.account-identity small,.account-figure small { display:block;margin-top:5px;font-size:11px; }
+.account-identity small,.account-figure small { display:block;overflow-wrap:anywhere;margin-top:5px;font-size:11px; }
 .account-figure {text-align:right;}
 .account-symbol.credit {background:#f9eee5;}
 .account-symbol.bank,.account-symbol.investment {background:#e3f1ed;}
@@ -81,3 +81,8 @@
 }
 .account-jump{display:none}
 @media(max-width:900px){.account-jump{display:inline-flex;margin-right:auto}}
+
+@media(max-width:560px){
+ .deposit-transfer .form-grid>label,
+ #entry-form .form-grid>.deposit-field{grid-column:1/-1}
+}

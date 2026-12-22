@@ -26,6 +26,9 @@ export const ACCOUNT_TYPES = Object.freeze({
 });
 const str = (x,max=200) => typeof x === 'string' && x.length <= max;
 const validId = id => str(id) && !!id.trim();
+export function accountLabel(a){
+  return a.bankName && !a.name.includes(a.bankName) ? a.bankName+' · '+a.name : a.name;
+}
 function validOpening(n) {
   if (typeof n === 'number') return Number.isSafeInteger(n);
   return typeof n === 'string' && (n === '0' || validAmount(n.startsWith('-') ? n.slice(1) : n));
@@ -33,6 +36,8 @@ function validOpening(n) {
 export function validAccount(a) {
   return a && validId(a.id) && str(a.name,40) && a.name.trim() === a.name && !!a.name &&
     typeof a.type === 'string' && Object.hasOwn(ACCOUNT_TYPES,a.type) &&
+    (a.bankName === undefined || (a.type === 'bank' && str(a.bankName,40) && !!a.bankName &&
+      a.bankName === a.bankName.trim() && a.bankName !== ':custom:')) &&
     (a.creditGroupId === undefined || (a.type === 'credit' && str(a.creditGroupId,205) && !!a.creditGroupId)) &&
     validOpening(a.opening) && typeof a.archived === 'boolean';
 }
@@ -159,7 +164,7 @@ export function csvDocument(rows) {
   return '\ufeff'+rows.map(row => row.map(escape).join(',')).join('\r\n');
 }
 export function csv(data) {
-  const accounts = new Map((data.accounts || []).map(a => [a.id,a.name]));
+  const accounts = new Map((data.accounts || []).map(a => [a.id,accountLabel(a)]));
   const categories = new Map(data.categories.map(c => [c.id,c.name]));
   return csvDocument([
     ['日期','類型','分類','項目','金額 TWD','付款方式','備註','固定收支','原幣','原幣金額','台幣匯率','匯率類型','掛牌時間','匯率來源','帳戶'],

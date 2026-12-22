@@ -5,7 +5,7 @@ import {createDriveSync} from './drive-sync.js';
 import {LineIcon} from './CategoryIcon.jsx';
 import Accounts from './Accounts.jsx';
 import {fullMoney,money as shortMoney} from './amounts.js';
-import {today} from './core.js';
+import {today,accountLabel} from './core.js';
 import {accountsOf} from './accounts.js';
 import {RELEASE,checkRelease,prepareRelease} from './update.js';
 import Overview from './Overview.jsx';
@@ -59,7 +59,7 @@ export default function App(){
   store.toggleDemo();setDemoPrefs({});setMonth(today().slice(0,7));setFilters(emptyFilters);setPage('overview');
  }
  async function updateApp(){if(busyRef.current)return;if(snapshot.demo){setUpdateStatus('請先結束示範模式再更新，避免遺失尚未匯出的示範內容。');return;}busyRef.current=true;setUpdateBusy(true);setUpdateStatus('正在連線檢查最新版本…');try{const latest=await checkRelease(location.href);if(!latest.available){setUpdateStatus(`目前已是最新版本 v${RELEASE.version}。`);return;}setUpdateStatus(`找到 v${latest.version}，正在準備更新…`);const target=await prepareRelease(location.href,latest);if('serviceWorker' in navigator){const r=await navigator.serviceWorker.getRegistration();if(r)await Promise.race([r.update(),new Promise((_,reject)=>setTimeout(()=>reject(Error('更新連線逾時，請稍後再試。')),15000))]);}if(dirty.current||modal)throw Error('請先儲存或關閉表單，再按一次更新。');target.hash='settings';target.searchParams.set('updated',latest.version);location.replace(target.href);}catch(e){setUpdateStatus(e.name==='AbortError'?'連線逾時，請確認網路後再試。':e instanceof TypeError?'無法連線，請確認網路後再試。':e.message);}finally{busyRef.current=false;setUpdateBusy(false);}}
- const accountNames=new Map(accountsOf(snapshot.data).map(a=>[a.id,a.name]));
+ const accountNames=new Map(accountsOf(snapshot.data).map(a=>[a.id,accountLabel(a)]));
  useEffect(()=>{
   setFilters(f=>f.account&&f.account!=='unassigned'&&!accountsOf(snapshot.data).some(a=>a.id===f.account)?{...f,account:''}:f);
  },[snapshot.data]);

@@ -7,7 +7,7 @@ export function demoData() {
   const creditGroupId='bank:玉山銀行';
   d.accounts=[
     {id:'cash',name:'現金',type:'cash',opening:150000,archived:false},
-    {id:'bank',name:'薪轉帳戶',type:'bank',opening:3000000,archived:false},
+    {id:'bank',name:'薪轉帳戶',type:'bank',bankName:'中國信託銀行',opening:3000000,archived:false},
     {id:'wallet',name:'電子錢包',type:'wallet',opening:50000,archived:false},
     {id:'card',name:'日常信用卡',type:'credit',opening:-280000,archived:false,creditGroupId},
     {id:'travel',name:'旅遊回饋卡',type:'credit',opening:-70000,archived:false,creditGroupId}

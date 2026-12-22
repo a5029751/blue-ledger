@@ -1,6 +1,6 @@
 import {useRef,useState} from 'react';
 import {useApp} from './context.jsx';
-import {today} from './core.js';
+import {today,accountLabel} from './core.js';
 import {integer,absAmount,amountToDecimal} from './amounts.js';
 import {portfolio,ACCOUNT_TYPES,transfersOf,setArchived} from './accounts.js';
 import {RecordList,Heading} from './components.jsx';
@@ -44,9 +44,9 @@ function AccountRow({account:a,selected,choose,pay,showHistory}){
   if(mutate(d=>setArchived(d,a.id,!a.archived)))notify(a.archived?'已恢復帳戶。':'已封存帳戶，餘額與紀錄已保留。');
  }
  return <div className={'account-row'+(selected?' is-selected':'')}>
-  <button type="button" className="account-pick" aria-pressed={selected} onClick={choose} aria-label={'查看 '+a.name+' 明細，餘額 '+fullMoney(a.balance)}>
+  <button type="button" className="account-pick" aria-pressed={selected} onClick={choose} aria-label={'查看 '+accountLabel(a)+' 明細，餘額 '+fullMoney(a.balance)}>
    <span className={'symbol account-symbol '+a.type}><AccountGlyph type={a.type}/></span>
-   <span className="account-identity"><strong>{a.name}</strong><small>{ACCOUNT_TYPES[a.type]}{a.archived?' · 已封存':''}</small></span>
+   <span className="account-identity"><strong>{a.name}</strong><small>{a.bankName&&!a.name.includes(a.bankName)?a.bankName:ACCOUNT_TYPES[a.type]}{a.archived?' · 已封存':''}</small></span>
    <span className="account-figure"><strong>{fullMoney(a.balance)}</strong><small>{debt?(card?'帳戶欠款':'負餘額'):card&&integer(a.balance)>0n?'溢繳餘額':'帳戶餘額'}</small></span>
   </button>
   {selected&&<div className="account-actions">
@@ -63,9 +63,9 @@ function TransferRow({transfer:t,byId,account}){
  const label=repay?'信用卡還款':'帳戶轉帳';
  return <div className="transfer-row">
   <span className="symbol"><AccountGlyph type={repay?'credit':'transfer'} size={20}/></span>
-  <div className="record-info"><strong>{from.name} → {to.name}</strong><small>{t.date} · {label}{t.billMonth&&' · '+t.billMonth+' 帳單'}{t.note&&<><br/>{t.note}</>}</small></div>
+  <div className="record-info"><strong>{accountLabel(from)} → {accountLabel(to)}</strong><small>{t.date} · {label}{t.billMonth&&' · '+t.billMonth+' 帳單'}{t.note&&<><br/>{t.note}</>}</small></div>
   <span className="record-amount" title={fullMoney(t.amount)}>{account?(account.id===t.from?'− ':'+ '):''}{money(t.amount)}</span>
-  <button className="record-edit" onClick={()=>openModal({kind:'transfer',id:t.id,repay})} aria-label={'編輯'+label+' '+from.name+' 至 '+to.name}>編輯</button>
+  <button className="record-edit" onClick={()=>openModal({kind:'transfer',id:t.id,repay})} aria-label={'編輯'+label+' '+accountLabel(from)+' 至 '+accountLabel(to)}>編輯</button>
  </div>;
 }
 export default function Accounts(){
@@ -117,7 +117,7 @@ export default function Accounts(){
     {archived.length>0&&<details><summary>已封存 · {archived.length}</summary>{archived.map(row)}</details>}
    </section>
    <section className="card account-history" ref={history}>
-    <div className="section-head"><h2>{account?account.name+' · 明細':'轉帳與還款紀錄'}</h2>{account&&<button className="text-button" onClick={()=>{setSelected(null);setCount(20);}}>查看全部轉帳</button>}</div>
+    <div className="section-head"><h2>{account?accountLabel(account)+' · 明細':'轉帳與還款紀錄'}</h2>{account&&<button className="text-button" onClick={()=>{setSelected(null);setCount(20);}}>查看全部轉帳</button>}</div>
     {account&&<p className="account-opening">期初餘額 {fullMoney(account.opening)}</p>}
     <p className="subtitle">轉帳與繳卡費只移動帳戶餘額，不重複計入收支。</p>
     {transfers.length>0?<div className="transfer-list">{transfers.slice(0,count).map(t=><TransferRow key={t.id} transfer={t} byId={byId} account={account}/>)}</div>:<p className="transfer-empty">尚無轉帳或還款紀錄</p>}
