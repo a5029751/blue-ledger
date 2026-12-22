@@ -1,4 +1,12 @@
 /* Account summary and actions use the same palette as the monthly overview. */
+#account-form select[name=bankName],#account-form select[name=bankName] option {
+ font-variant-numeric:tabular-nums;
+ font-kerning:none;
+ font-feature-settings:"palt" 0;
+}
+@media(max-width:350px){
+ #account-form select[name=bankName]{padding-inline:3px;letter-spacing:-.045em}
+}
 .accounts-panel { margin-top:18px; overflow-wrap:anywhere; }
 .asset-snapshot.card { padding:23px 28px; background:linear-gradient(115deg,#e6effd,#f9fcff); }
 .asset-top,.asset-caption,.asset-top .text-button,.accounts-controls,.accounts-controls button,.account-actions,.transfer-row { display:flex;align-items:center;gap:9px;flex-wrap:wrap; }

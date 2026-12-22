@@ -17,6 +17,13 @@ export const DEPOSIT_BANKS = [
  ['823','將來銀行'], ['824','連線銀行','LINE Bank'], ['826','樂天國際銀行'],
 ];
 
+// Native pickers can ignore option CSS. Give each digit one CJK character cell
+// in the display label only, keeping three-digit identifiers and stored names intact.
+export function bankOptionLabel(code,bank,alias){
+ const digits=code.replace(/[0-9]/g,d=>'０１２３４５６７８９'[d]);
+ return digits+'\u2002'+bank+(alias?'（'+alias+'）':'');
+}
+
 export function bankAccountName(bank,accounts,exceptId){
  if(!bank)return '';
  const used=new Set(accounts.filter(a=>!exceptId||a.id!==exceptId).map(a=>a.name));

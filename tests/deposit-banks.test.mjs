@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {initial,validate,today,csv,accountLabel,validAccount} from '../src/core.js';
 import {accountsOf,portfolio,upsertAccount,upsertTransfer,transferCsv,setArchived} from '../src/accounts.js';
 import {decodeBackup,mergeLedgers} from '../src/drive-ledger.js';
-import {bankAccountName,DEPOSIT_BANKS} from '../src/deposit-banks.js';
+import {bankAccountName,bankOptionLabel,DEPOSIT_BANKS} from '../src/deposit-banks.js';
 
 const bank='玉山銀行';
 const deposit=(id,name=id)=>({id,name,type:'bank',opening:0,bankName:bank});
@@ -17,6 +17,15 @@ test('deposit list uses unique three-digit codes and excludes card-only institut
  assert.equal(codes.get('824'),'連線銀行');
  assert.equal(codes.get('826'),'樂天國際銀行');
  assert.ok(![...codes.values()].some(n=>n==='台灣樂天信用卡'||n==='美國運通'));
+});
+
+test('all bank labels keep three fixed-width code cells, including leading zeros and aliases',()=>{
+ for(const [code,name,alias] of DEPOSIT_BANKS){
+  const label=bankOptionLabel(code,name,alias);
+  assert.match(label,/^[０-９]{3}\u2002/);
+  assert.equal(label.slice(0,3).normalize('NFKC'),code);
+  assert.equal(label.slice(4),name+(alias?'（'+alias+'）':''));
+ }
 });
 
 test('automatic deposit names are unique even for archived accounts and long custom institutions',()=>{

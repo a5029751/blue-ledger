@@ -1,7 +1,7 @@
 import {useState} from 'react';
 import {useApp} from './context.jsx';
 import {uid,today,cents,accountLabel} from './core.js';
-import {DEPOSIT_BANKS,bankAccountName} from './deposit-banks.js';
+import {DEPOSIT_BANKS,bankAccountName,bankOptionLabel} from './deposit-banks.js';
 import {integer,compact,amountToDecimal,absAmount} from './amounts.js';
 import {accountsOf,ACCOUNT_TYPES,portfolio,transfersOf,upsertAccount,upsertTransfer,removeTransfer} from './accounts.js';
 import {CardFields} from './CardFields.jsx';
@@ -16,7 +16,7 @@ function BankFields({accounts,choice,select,custom,setCustom}){
  return <>
   <label className="full">存款銀行<select name="bankName" value={choice} onChange={e=>select(e.target.value)}>
    <option value="">請選擇銀行（可暫不指定）</option>
-   {DEPOSIT_BANKS.map(([code,bank,alias])=><option key={code} value={bank}>{code}　{bank}{alias?'（'+alias+'）':''}</option>)}
+   {DEPOSIT_BANKS.map(([code,bank,alias])=><option key={code} value={bank}>{bankOptionLabel(code,bank,alias)}</option>)}
    {[...others].map(name=><option key={name} value={name}>{name}</option>)}
    <option value=":custom:">其他（自行輸入）</option>
   </select></label>
