@@ -67,7 +67,7 @@ export default function Settings(){const {data,demo,error,raw,store,drive,notify
    <Row label="幣別換算" path="M3 8h17l-4-4M21 16H4l4 4"><FxSettings/></Row>
    <Row label={demo?'結束示範模式':'查看範例帳本'} path="M5 3h14v18H5zM9 8h6M9 12h6M9 16h4" action={toggleDemo} disabled={updateBusy}/>
    <Row label="版本更新" caption={'v'+RELEASE.version} path="M4 11a8 8 0 1 1 2 7M4 4v7h7" initial={updateStatus.startsWith('已完成更新')||updateStatus.startsWith('新版仍在')}>
-    <p className="settings-note">{RELEASE.date} · 存款銀行選單已對齊三碼代碼與銀行名稱。</p>
+    <p className="settings-note">{RELEASE.date} · 存款銀行代碼恢復半形數字，三碼連續顯示，銀行名稱維持對齊。</p>
     <button className="primary update-button" onClick={updateApp} disabled={updateBusy} aria-busy={updateBusy}>{updateBusy?'正在檢查與更新…':'檢查並更新'}</button>
     <p className="settings-note" role="status">{updateStatus}</p>
    </Row>

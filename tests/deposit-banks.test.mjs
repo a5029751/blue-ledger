@@ -19,11 +19,11 @@ test('deposit list uses unique three-digit codes and excludes card-only institut
  assert.ok(![...codes.values()].some(n=>n==='台灣樂天信用卡'||n==='美國運通'));
 });
 
-test('all bank labels keep three fixed-width code cells, including leading zeros and aliases',()=>{
+test('bank labels keep three contiguous ASCII digits and separate only the bank name',()=>{
  for(const [code,name,alias] of DEPOSIT_BANKS){
   const label=bankOptionLabel(code,name,alias);
-  assert.match(label,/^[０-９]{3}\u2002/);
-  assert.equal(label.slice(0,3).normalize('NFKC'),code);
+  assert.match(label,/^[0-9]{3}\u3000/);
+  assert.equal(label.slice(0,3),code);
   assert.equal(label.slice(4),name+(alias?'（'+alias+'）':''));
  }
 });
