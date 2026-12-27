@@ -8,13 +8,14 @@ const localDate=value=>new Date(value).toLocaleString('zh-TW',{timeZone:'Asia/Ta
 const guide='https://github.com/a5029751/blue-ledger/blob/main/GOOGLE-DRIVE.md';
 
 function Connect({drive,cloud}){
+ const {journal}=useApp();
  const [value,setValue]=useState(cloud.clientId);
  const [ready,setReady]=useState(false),[failure,setFailure]=useState('');
  const [retry,setRetry]=useState(0);
  useEffect(()=>{
   let active=true;
   setReady(false);setFailure('');
-  if(cloud.clientId)prepareGoogle().then(()=>{if(active)setReady(true);},e=>{if(active)setFailure(e.message);});
+  if(cloud.clientId)prepareGoogle().then(()=>{if(active)setReady(true);},e=>{if(active){journal.error('connect',e);setFailure(e.message);}});
   return ()=>{active=false;};
  },[cloud.clientId,retry]);
  function save(e){

@@ -5,10 +5,10 @@ import {fetchQuote,rateTime,RATE_CREDIT} from './fx-api.js';
 import {cents} from './core.js';
 const FLAGS={USD:'🇺🇸',HKD:'🇭🇰',GBP:'🇬🇧',AUD:'🇦🇺',CAD:'🇨🇦',SGD:'🇸🇬',CHF:'🇨🇭',JPY:'🇯🇵',ZAR:'🇿🇦',SEK:'🇸🇪',NZD:'🇳🇿',THB:'🇹🇭',PHP:'🇵🇭',IDR:'🇮🇩',EUR:'🇪🇺',KRW:'🇰🇷',VND:'🇻🇳',MYR:'🇲🇾',CNY:'🇨🇳'};
 export default function FxSettings(){
- const {money}=useApp();
+ const {money,journal}=useApp();
  const [currency,setCurrency]=useState('USD'),[amount,setAmount]=useState(''),[rate,setRate]=useState(''),[reverse,setReverse]=useState(false),[meta,setMeta]=useState(null),[busy,setBusy]=useState(false),[error,setError]=useState('');const seq=useRef(0);
  const target=reverse?currency:'TWD';let result='';try{const value=(reverse?convertFromTwd:convertToTwd)(cents(amount),rate);result=(target==='TWD'?'NT$ ':target+' ')+money(value).replace('$','');}catch{}
- async function load(c,force=false){const id=++seq.current;setBusy(true);setError('');try{const q=await fetchQuote(c,{force});if(id!==seq.current)return;setRate(q.rate);setMeta(q);}catch(e){if(id===seq.current)setError(e.message||'無法連線，請手動填寫匯率。');}finally{if(id===seq.current)setBusy(false);}}
+ async function load(c,force=false){journal.action('exchange');const id=++seq.current;setBusy(true);setError('');try{const q=await fetchQuote(c,{force});if(id!==seq.current)return;setRate(q.rate);setMeta(q);}catch(e){if(id===seq.current){journal.error('exchange',e);setError(e.message||'無法連線，請手動填寫匯率。');}}finally{if(id===seq.current)setBusy(false);}}
  useEffect(()=>{load('USD');return()=>{seq.current++;};},[]);
  function changeCurrency(c){setCurrency(c);setRate('');setMeta(null);load(c);}
  const currencySelect=(label,extra='')=><select className={`converter-currency ${extra}`} aria-label={label} value={currency} onChange={e=>changeCurrency(e.target.value)}>{Object.entries(CURRENCIES).filter(([c])=>c!=='TWD').map(([c,n])=><option key={c} value={c}>{FLAGS[c]} {c} · {n}</option>)}</select>;

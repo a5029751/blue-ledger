@@ -1,0 +1,45 @@
+.journal{max-width:820px;margin-inline:auto;overflow-wrap:anywhere;color:var(--ink)}
+.journal p,.journal .log-meta,.log-filter span{margin:4px 0 0;color:var(--quiet);font-size:15px;line-height:1.65}
+.journal .log-intro{margin-bottom:16px}
+.journal .log-tabs{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:3px;padding:4px;background:#e1ebf8;border-radius:15px;margin:0 0 12px}
+.journal .log-tabs button{font-size:15px;font-weight:600;min-height:44px;background:transparent;border:0;border-radius:11px;padding:5px 2px;color:var(--quiet)}
+.journal .log-tabs button[aria-pressed=true]{background:white;color:var(--accent);box-shadow:0 1px 4px #172c4e1c}
+.journal .log-card,.journal .log-export{padding:18px 20px}
+.log-controls,.log-export,.log-filter,.log-line{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.log-controls,.log-export{flex-wrap:wrap}
+.log-controls>div,.log-export>div{flex:1 1 235px}
+.log-controls button,.log-export button{min-height:44px;flex:none;font-weight:600;font-size:14px;color:var(--accent);background:var(--mist);border:1px solid var(--line);padding:8px 14px;border-radius:12px}
+.log-controls button[aria-checked=false]{background:var(--accent);color:white}
+.log-controls button[aria-checked=true]::before{content:"";display:inline-block;background:#128167;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.log-filter{margin-top:14px}
+.log-filter input{min-width:0;flex:1;width:100%;min-height:44px;font-size:16px}
+.log-filter span{white-space:nowrap}
+.journal .log-empty{text-align:center;padding:30px 0 18px}
+.log-list{margin:14px 0 0;list-style:none;padding:0}
+.log-list li,.log-clear{border-top:1px solid var(--line)}
+.log-list summary,.diagnostic-row{display:block;padding:14px 0;font-size:15px;line-height:1.55}
+.log-list summary{cursor:pointer;list-style:none;position:relative;padding-right:24px}
+.log-list summary::-webkit-details-marker{display:none}
+.log-list summary::after{content:"›";position:absolute;right:4px;top:12px;color:var(--accent);font-size:22px}
+.log-list [open] summary::after{transform:rotate(90deg)}
+.log-line{align-items:baseline;gap:8px;flex-wrap:wrap}
+.log-line b{font-variant-numeric:tabular-nums;font-weight:600;color:var(--accent)}
+.journal .log-meta{display:block;font-size:14px}
+.change-row table{table-layout:fixed;width:100%;border-collapse:collapse;font-size:14px;line-height:1.55;text-align:left;white-space:pre-wrap}
+.change-row :is(td,th){padding:8px;vertical-align:top;border-top:1px solid var(--line);text-align:left}
+.change-row th:first-child{width:23%;color:var(--quiet)}
+.change-row .different{background:#edf4ff;color:#163e74}
+.change-row[open]{padding-bottom:14px}
+.change-row button{margin-top:6px}
+.log-clear{padding-top:8px;text-align:right}
+.log-clear button{color:#a4333b}
+.journal .log-export{margin-top:14px}
+@media(max-width:540px){
+ .journal .log-card,.journal .log-export{padding:15px}
+ .log-controls,.log-export{gap:10px}
+ .log-controls>div,.log-export>div{flex-basis:100%}
+ .log-controls button,.log-export button{width:100%}
+ .change-row :is(td,th){padding:6px 4px}
+}
+
+.journal .log-export+.log-tabs{margin-top:14px}

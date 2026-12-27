@@ -43,6 +43,7 @@ export function createDriveSync(store,storage,{authorize=requestDriveToken,apiFa
  }
  const expired='Google 授權已到期。請重新連動，這段期間的紀錄仍保存在本機。';
  function error(e){
+  store.journal?.error('drive',e);
   if(e.status===401)return reset(expired);
   emit({message:e.message||'同步未完成，請稍後重試。'});
  }
@@ -56,7 +57,7 @@ export function createDriveSync(store,storage,{authorize=requestDriveToken,apiFa
   const id=epoch,local=store.getSnapshot();
   if(local.demo)return;
   if(local.error&&!allowError)return emit({message:'本機資料異常，請先由有效的備份還原。'});
-  if(!isOnline())return emit({message:'目前離線，帳本已保留在本機。連線後可再同步。'});
+  if(!isOnline()){store.journal?.error('drive');return emit({message:'目前離線，帳本已保留在本機。連線後可再同步。'});}
   emit({busy:true,message:''});
   const guard=()=>assertActive(id,local);
   try{
@@ -74,7 +75,7 @@ export function createDriveSync(store,storage,{authorize=requestDriveToken,apiFa
  }
  async function connect(){
   if(state.busy||access||store.getSnapshot().demo||!state.clientId)return;
-  if(!isOnline())return emit({message:'目前離線，請連上網路後再試。'});
+  if(!isOnline()){store.journal?.error('connect');return emit({message:'目前離線，請連上網路後再試。'});}
   const id=++epoch;
   emit({busy:true,message:'請在 Google 視窗選擇帳號並授權。'});
   try{
@@ -92,8 +93,9 @@ export function createDriveSync(store,storage,{authorize=requestDriveToken,apiFa
    expiry.unref?.();
    let lastSync=0;
    try{lastSync=JSON.parse(get(baseKey))?.time||0;}catch{}
+   store.journal?.action('connect');
    emit({busy:false,account,files,lastSync,message:'已連動，尚未傳送本機帳目。請確認帳號後再同步。'});
-  }catch(e){if(id===epoch)reset(e.message||'連線失敗，請稍後再試。');}
+  }catch(e){if(id===epoch){store.journal?.error('connect',e);reset(e.message||'連線失敗，請稍後再試。');}}
  }
  async function disconnect(){
   const token=access?.token;
@@ -106,6 +108,7 @@ export function createDriveSync(store,storage,{authorize=requestDriveToken,apiFa
   const time=Date.now();
   try{storage.setItem(baseKey,JSON.stringify({id:file.id,stamp:stamp(file),time}));}
   catch{message+=' 無法儲存同步進度，下次請手動確認版本。';}
+  store.journal?.action('drive');
   emit({lastSync:time,conflict:false,confirmed:true,message,recovery:!!get(RECOVERY_KEY)});
  }
  function apply(local,data){

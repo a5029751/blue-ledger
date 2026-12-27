@@ -26,7 +26,7 @@ export function replaceLocal(store,storage,expected,next){
  try{
   // Never replace the last usable undo copy with unreadable data.
   if(expected.raw!==null)storage.setItem(expected.error?'pocketa.drive.damaged.v1':RECOVERY_KEY,expected.raw);
-  store.restore(safe);
+  store.restore(safe,'cloud');
  }catch(e){
   if(e.name==='QuotaExceededError')throw Error('本機空間不足，無法保留還原前的帳本，已取消操作。');
   throw e;

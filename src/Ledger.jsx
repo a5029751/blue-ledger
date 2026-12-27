@@ -53,7 +53,7 @@ function Rules(){
  </>;
 }
 function Records(){
- const {data,month,filters,setFilters,limit,setLimit,categoryName,accountName,showRules,showRecords,money}=useApp();
+ const {data,month,journal,filters,setFilters,limit,setLimit,categoryName,accountName,showRules,showRecords,money}=useApp();
  const [expanded,setExpanded]=useState(false);
  const {type,category,account,query}=filters;
  const search=query.trim().toLowerCase();
@@ -64,7 +64,10 @@ function Records(){
  ).sort((a,b)=>b.date.localeCompare(a.date));
  const applied=[type&&typeName(type),category&&categoryName(category),account&&accountName(account)].filter(Boolean);
  const filtered=applied.length>0||search,s=total(rows);
- function filter(patch){setLimit(50);setFilters(v=>({...v,...patch}));}
+ function filter(patch){
+  if(!('query' in patch))journal.action('filter');
+  else if(!query&&patch.query)journal.action('search');
+  setLimit(50);setFilters(v=>({...v,...patch}));}
  return <>
   <Heading title={<><MonthPicker/>明細</>} control={<button className="rules-link" onClick={showRules}><CategoryIcon icon="subscription" size={18}/>固定收支</button>}/>
   <div className="search-row">

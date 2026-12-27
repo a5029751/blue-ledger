@@ -23,7 +23,7 @@ function Row({label,path,caption,action,children,initial=false,disabled=false}){
   {expanded&&<div className="setting-content">{children}</div>}
  </div>;
 }
-export default function Settings(){const {data,demo,error,raw,store,drive,notify,preferences,setPreference,openModal,toggleDemo,updateBusy,updateStatus,updateApp}=useApp(),fileRef=useRef(null);async function restore(e){const input=e.currentTarget,file=input.files[0];if(!file)return;try{if(file.size>20000000)throw Error('備份檔案過大，請選擇 20 MB 以下的檔案。');const next=validate(JSON.parse(await file.text()));if(next.records.some(r=>r.date>today()))throw Error('備份包含未來的實際收支，請確認日期。');if(!confirm(`此備份有 ${next.records.length} 筆紀錄、${next.rules.length} 個固定規則、${next.accounts?.length||0} 個已存帳戶、${transfersOf(next).length} 筆轉帳與還款。還原將取代${demo?'示範':'目前'}帳本，建議先下載現有備份。確定還原？`))return;drive.localImport();store.restore(next);store.sync();notify('備份已還原。');}catch(err){notify(err.message||'無法讀取備份。');}finally{input.value='';}}
+export default function Settings(){const {data,demo,error,raw,store,drive,journal,setPage,notify,preferences,setPreference,openModal,toggleDemo,updateBusy,updateStatus,updateApp}=useApp(),fileRef=useRef(null);async function restore(e){const input=e.currentTarget,file=input.files[0];if(!file)return;try{if(file.size>20000000)throw Error('備份檔案過大，請選擇 20 MB 以下的檔案。');const next=validate(JSON.parse(await file.text()));if(next.records.some(r=>r.date>today()))throw Error('備份包含未來的實際收支，請確認日期。');if(!confirm(`此備份有 ${next.records.length} 筆紀錄、${next.rules.length} 個固定規則、${next.accounts?.length||0} 個已存帳戶、${transfersOf(next).length} 筆轉帳與還款。還原將取代${demo?'示範':'目前'}帳本，建議先下載現有備份。確定還原？`))return;drive.localImport();store.restore(next);store.sync();notify('備份已還原。');}catch(err){journal.error('restore',err);notify(err.message||'無法讀取備份。');}finally{input.value='';}}
  const cloud=useSyncExternalStore(drive.subscribe,drive.getSnapshot);
  const accounts=accountsOf(data).filter(a=>!a.archived);
  const current=accounts.find(a=>a.id===preferences.account);
@@ -34,7 +34,7 @@ export default function Settings(){const {data,demo,error,raw,store,drive,notify
     <p className="settings-note">帳本保存在此瀏覽器。更換裝置或清除瀏覽器前，請先下載備份或確認雲端同步成功。</p>
     <fieldset className="settings-actions" disabled={updateBusy}>
      {error&&<button onClick={()=>download(raw||'','Pocketa-原始資料.txt','text/plain')}>下載未處理原始資料</button>}
-     <button onClick={()=>{download(JSON.stringify(data,null,2),'Pocketa'+(demo?'-示範':'')+'-備份-'+today()+'.json','application/json');notify('已準備下載完整備份。');}}>下載完整備份（含固定規則）</button>
+     <button onClick={()=>{download(JSON.stringify(data,null,2),'Pocketa'+(demo?'-示範':'')+'-備份-'+today()+'.json','application/json');journal.action('backup');notify('已準備下載完整備份。');}}>下載完整備份（含固定規則）</button>
      <button onClick={()=>fileRef.current.click()}>從備份還原</button>
     </fieldset>
     <input ref={fileRef} type="file" id="restore-file" accept="application/json,.json" hidden onChange={restore}/>
@@ -45,8 +45,8 @@ export default function Settings(){const {data,demo,error,raw,store,drive,notify
    </Row>
    <Row label="匯出資料" caption="CSV" path="M4 13v7h16v-7M12 16V3m-5 5 5-5 5 5">
     <fieldset className="settings-actions" disabled={updateBusy}>
-     <button onClick={()=>download(csv(data),'Pocketa'+(demo?'-示範':'')+'-收支-'+today()+'.csv','text/csv;charset=utf-8')}>匯出全部收支 CSV</button>
-     <button onClick={()=>download(transferCsv(data),'Pocketa'+(demo?'-示範':'')+'-轉帳與還款-'+today()+'.csv','text/csv;charset=utf-8')}>匯出轉帳與還款 CSV</button>
+     <button onClick={()=>{download(csv(data),'Pocketa'+(demo?'-示範':'')+'-收支-'+today()+'.csv','text/csv;charset=utf-8');journal.action('export');}}>匯出全部收支 CSV</button>
+     <button onClick={()=>{download(transferCsv(data),'Pocketa'+(demo?'-示範':'')+'-轉帳與還款-'+today()+'.csv','text/csv;charset=utf-8');journal.action('export');}}>匯出轉帳與還款 CSV</button>
     </fieldset>
    </Row>
   </Group>
@@ -64,10 +64,11 @@ export default function Settings(){const {data,demo,error,raw,store,drive,notify
    </Row>
   </Group>
   <Group title="工具與版本">
+   <Row label="使用紀錄" caption={demo?'範例停用':'操作、錯誤與異動'} action={()=>setPage('activity')} disabled={demo||updateBusy} path="M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l4 2"/>
    <Row label="幣別換算" path="M3 8h17l-4-4M21 16H4l4 4"><FxSettings/></Row>
    <Row label={demo?'結束示範模式':'查看範例帳本'} path="M5 3h14v18H5zM9 8h6M9 12h6M9 16h4" action={toggleDemo} disabled={updateBusy}/>
    <Row label="版本更新" caption={'v'+RELEASE.version} path="M4 11a8 8 0 1 1 2 7M4 4v7h7" initial={updateStatus.startsWith('已完成更新')||updateStatus.startsWith('新版仍在')}>
-    <p className="settings-note">{RELEASE.date} · 存款銀行代碼恢復半形數字，三碼連續顯示，銀行名稱維持對齊。</p>
+    <p className="settings-note">{RELEASE.date} · 新增本機操作與錯誤紀錄，可在「使用紀錄」開啟帳目異動歷史。</p>
     <button className="primary update-button" onClick={updateApp} disabled={updateBusy} aria-busy={updateBusy}>{updateBusy?'正在檢查與更新…':'檢查並更新'}</button>
     <p className="settings-note" role="status">{updateStatus}</p>
    </Row>
