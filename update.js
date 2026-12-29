@@ -1,5 +1,15 @@
-export const RELEASE={version:'2.8.1',build:41,date:'2026-12-29'};
-const channelFor=base=>/\/staging\/(?:index\.html)?$/.test(new URL(base).pathname)?'staging':'production';
+export const RELEASE={version:'2.8.2',build:42,date:'2026-12-29'};
+// Only a consistency check. The private host authorizes requests before
+// delivering any HTML, script or asset. The retired Pages path fails closed.
+export function channelFor(base){
+ const {hostname,pathname,protocol}=new URL(base);
+ const local=['localhost','127.0.0.1','[::1]'].includes(hostname);
+ if(pathname.split('/').includes('staging'))
+  return local && ['/staging/','/staging/index.html'].includes(pathname)?'staging':null;
+ if(hostname.endsWith('.chatgpt.site'))
+  return protocol==='https:' && ['/','/index.html'].includes(pathname)?'staging':null;
+ return 'production';
+}
 export async function checkRelease(base,request=fetch){
  const url=new URL('./version.json',base);url.searchParams.set('check',Date.now());
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);
