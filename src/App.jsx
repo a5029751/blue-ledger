@@ -1,4 +1,5 @@
 import {useCallback,useEffect,useRef,useState,useSyncExternalStore} from 'react';
+import {channel,staging} from './channel.js';
 import {AppContext} from './context.jsx';
 import {createLedgerStore,STORAGE_KEY} from './store.js';
 import {createDriveSync} from './drive-sync.js';
@@ -23,14 +24,14 @@ const tabs=[
 ];
 const screens={overview:Overview,ledger:Ledger,annual:Annual,settings:Settings,accounts:Accounts,rules:Ledger,activity:Activity};
 const emptyFilters={type:'',category:'',query:'',account:''};
-const prefKey='pocketa.preferences.v1';
+const prefKey=channel.preferences;
 function readPreferences(){
  try{return JSON.parse(localStorage.getItem(prefKey))||{};}catch{return {};}
 }
 export default function App({journal}){
  const [store]=useState(()=>createLedgerStore(localStorage,journal)),snapshot=useSyncExternalStore(store.subscribe,store.getSnapshot);
- const [drive]=useState(()=>createDriveSync(store,localStorage));
- useEffect(()=>drive.watch(),[drive]);
+ const [drive]=useState(()=>channel.cloud?createDriveSync(store,localStorage):null);
+ useEffect(()=>drive?.watch(),[drive]);
  const [page,setPageState]=useState(()=>new URL(location.href).searchParams.has('updated')?'settings':Object.hasOwn(screens,location.hash.slice(1))?location.hash.slice(1):'overview');
  useEffect(()=>journal.visit(page),[journal,page]);
  const [month,setMonthState]=useState(today().slice(0,7));
@@ -62,7 +63,7 @@ export default function App({journal}){
  function toggleDemo(){
   store.toggleDemo();setDemoPrefs({});setMonth(today().slice(0,7));setFilters(emptyFilters);setPage('overview');
  }
- async function updateApp(){if(busyRef.current)return;if(snapshot.demo){setUpdateStatus('請先結束示範模式再更新，避免遺失尚未匯出的示範內容。');return;}journal.action('update');busyRef.current=true;setUpdateBusy(true);setUpdateStatus('正在連線檢查最新版本…');try{const latest=await checkRelease(location.href);if(!latest.available){setUpdateStatus(`目前已是最新版本 v${RELEASE.version}。`);return;}setUpdateStatus(`找到 v${latest.version}，正在準備更新…`);const target=await prepareRelease(location.href,latest);if('serviceWorker' in navigator){const r=await navigator.serviceWorker.getRegistration();if(r)await Promise.race([r.update(),new Promise((_,reject)=>setTimeout(()=>reject(Error('更新連線逾時，請稍後再試。')),15000))]);}if(dirty.current||modal)throw Error('請先儲存或關閉表單，再按一次更新。');target.hash='settings';target.searchParams.set('updated',latest.version);location.replace(target.href);}catch(e){journal.error('update',e);setUpdateStatus(e.name==='AbortError'?'連線逾時，請確認網路後再試。':e instanceof TypeError?'無法連線，請確認網路後再試。':e.message);}finally{busyRef.current=false;setUpdateBusy(false);}}
+ async function updateApp(){if(busyRef.current)return;if(snapshot.demo){setUpdateStatus('請先結束示範模式再更新，避免遺失尚未匯出的示範內容。');return;}journal.action('update');busyRef.current=true;setUpdateBusy(true);setUpdateStatus('正在連線檢查最新版本…');try{const latest=await checkRelease(location.href);if(!latest.available){setUpdateStatus(`目前已是最新版本 v${RELEASE.version}。`);return;}setUpdateStatus(`找到 v${latest.version}，正在準備更新…`);const target=await prepareRelease(location.href,latest);if('serviceWorker' in navigator){const r=await navigator.serviceWorker.getRegistration();if(r&&r.scope===new URL('./',location.href).href)await Promise.race([r.update(),new Promise((_,reject)=>setTimeout(()=>reject(Error('更新連線逾時，請稍後再試。')),15000))]);}if(dirty.current||modal)throw Error('請先儲存或關閉表單，再按一次更新。');target.hash='settings';target.searchParams.set('updated',latest.version);location.replace(target.href);}catch(e){journal.error('update',e);setUpdateStatus(e.name==='AbortError'?'連線逾時，請確認網路後再試。':e instanceof TypeError?'無法連線，請確認網路後再試。':e.message);}finally{busyRef.current=false;setUpdateBusy(false);}}
  const accountNames=new Map(accountsOf(snapshot.data).map(a=>[a.id,accountLabel(a)]));
  useEffect(()=>{
   setFilters(f=>f.account&&f.account!=='unassigned'&&!accountsOf(snapshot.data).some(a=>a.id===f.account)?{...f,account:''}:f);
@@ -79,11 +80,11 @@ export default function App({journal}){
  }
  return <AppContext.Provider value={value}>
   <div className="ambient" aria-hidden="true"/>
-  <header className="topbar">
+  <header className={staging?'topbar staging':'topbar'}>
    <a href="#overview" className="brand" aria-label="Pocketa 首頁" onClick={e=>{e.preventDefault();setPage('overview');}}>
-    <span className="brand-icon" aria-hidden="true">≋</span>Pocketa
+    <span className="brand-icon" aria-hidden="true">≋</span>Pocketa{staging&&<span className="stage-badge">測試版</span>}
    </a>
-   {snapshot.demo?<button className="demo-exit" onClick={toggleDemo}>範例帳本 · 返回我的帳本</button>:<span className="local-label"><i/>資料保存在此裝置</span>}
+   {snapshot.demo?<button className="demo-exit" onClick={toggleDemo}>{staging?'結束示範':'範例帳本 · 返回我的帳本'}</button>:staging?<a className="back-live" href={channel.other}>回正式版</a>:<span className="local-label"><i/>資料保存在此裝置</span>}
   </header>
   <main id="app" ref={mainRef}>
    {snapshot.error&&<div className="storage-warning">{snapshot.error} <button onClick={()=>setPage('settings')}>資料救援與還原</button></div>}

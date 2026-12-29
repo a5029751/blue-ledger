@@ -13,7 +13,8 @@ function guardArchived(before,after) {
  for(const t of after.transfers)for(const side of ['from','to'])
    if(inactive.has(t[side])&&transfers.get(t.id)?.[side]!==t[side])throw Error('請選擇可用的轉帳帳戶。');
 }
-export const STORAGE_KEY='blue-ledger-v1';
+import {channel} from './channel.js';
+export const STORAGE_KEY=channel.ledger;
 export function createLedgerStore(storage,journal){
  let raw=null,error='',data=initial(),realData=null,demo=false;
  try{raw=storage.getItem(STORAGE_KEY);if(raw)data=validate(JSON.parse(raw));}catch(e){journal?.error('startup',e);error='無法讀取原資料，已停止寫入以保護內容。請先下載原始資料，再從有效備份還原。';}

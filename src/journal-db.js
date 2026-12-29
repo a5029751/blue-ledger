@@ -1,10 +1,11 @@
+import {channel} from './channel.js';
 // The journal never shares the ledger's localStorage quota. Each operation reads
 // the current preference and writes in one transaction, including across tabs.
 export function journalDatabase(){
  let connection;
  function connect(){
   if(!connection)connection=new Promise((resolve,reject)=>{
-   const request=indexedDB.open('pocketa.journal.v1',1);
+   const request=indexedDB.open(channel.journal,1);
    request.onupgradeneeded=()=>request.result.createObjectStore('groups');
    request.onerror=()=>reject(request.error);
    request.onblocked=()=>reject(Error('journal blocked'));

@@ -2,6 +2,7 @@ import {useEffect,useState,useSyncExternalStore} from 'react';
 import {Heading} from './components.jsx';
 import {useApp} from './context.jsx';
 import {download} from './Settings.jsx';
+import {filePrefix} from './channel.js';
 import {today} from './core.js';
 import {actions,errors,groups,pages} from './journal.js';
 import {kinds,LIMIT,sources,verbs} from './history.js';
@@ -137,7 +138,7 @@ export default function Activity(){
   try{
    const report=await journal.report();
    if(!report.actions.length&&!report.errors.length){notify('目前沒有可匯出的操作或錯誤紀錄。');return;}
-   download(JSON.stringify(report,null,2),'Pocketa-診斷-'+today()+'.json','application/json');
+   download(JSON.stringify(report,null,2),filePrefix+'-診斷-'+today()+'.json','application/json');
    notify('已準備診斷檔，分享前可先檢查內容。');
   }catch{notify('無法匯出診斷檔，請檢查瀏覽器的儲存權限。');}
  }
