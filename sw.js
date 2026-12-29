@@ -1,4 +1,30 @@
-const CACHE="blue-ledger-v40";const ASSETS=["./","./index.html","./core.js","./fx.js","./amounts.js","./update.js","./icon.svg","./manifest.webmanifest","./assets/index-Bp36Q0hj.js","./assets/index-CFtkCWb-.css"];
-self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)).then(()=>self.skipWaiting())));
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('blue-ledger-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
-self.addEventListener('fetch',e=>{if(e.request.method!=='GET'||new URL(e.request.url).origin!==self.location.origin)return;const u=new URL(e.request.url);if(u.pathname.endsWith('/version.json')||u.searchParams.has('check')){e.respondWith(fetch(e.request,{cache:'no-store'}));return;}e.respondWith(fetch(e.request).then(r=>{if(r.ok&&r.type==='basic'){const copy=r.clone();caches.open(CACHE).then(c=>c.put(e.request,copy));}return r;}).catch(()=>caches.match(e.request).then(r=>r||(e.request.mode==='navigate'?caches.match('./index.html'):Response.error()))));});
+const PREFIX="blue-ledger-v", CACHE=PREFIX+41;
+const ASSETS=["./","./index.html","./fx.js","./amounts.js","./core.js","./update.js","./icon.svg","./manifest.webmanifest","./assets/index-B_tcKDrH.js","./assets/index-CS_uGKqY.css"];
+const root=new URL(self.registration.scope);
+const own=new Set(ASSETS.map(name=>new URL(name,root).pathname));
+self.addEventListener('install',event=>event.waitUntil(
+ caches.open(CACHE).then(cache=>cache.addAll(ASSETS)).then(()=>self.skipWaiting())
+));
+self.addEventListener('activate',event=>event.waitUntil(
+ caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE&&k.startsWith(PREFIX)&&/^\d+$/.test(k.slice(PREFIX.length)))
+  .map(k=>caches.delete(k)))).then(()=>self.clients.claim())
+));
+self.addEventListener('fetch',event=>{
+ const req=event.request,url=new URL(req.url);
+ if(req.method!=='GET'||url.origin!==root.origin)return;
+ if(url.pathname===root.pathname+'version.json'||(own.has(url.pathname)&&url.searchParams.has('check'))){
+  event.respondWith(fetch(req,{cache:'no-store'}));return;
+ }
+ if(!own.has(url.pathname))return;
+ const local=new URL(url.pathname,root);
+ event.respondWith(fetch(req).then(response=>{
+  if(response.ok&&response.type==='basic'&&!response.redirected){
+   const copy=response.clone();
+   caches.open(CACHE).then(cache=>cache.put(local,copy)).catch(()=>{});
+  }
+  return response;
+ }).catch(async()=>{
+  const cache=await caches.open(CACHE);
+  return (await cache.match(local))||(req.mode==='navigate'&&await cache.match(new URL('./index.html',root)))||Response.error();
+ }));
+});
