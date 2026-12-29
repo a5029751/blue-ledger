@@ -6,7 +6,7 @@ import {matchesChannel,backupPayload,readPayload,profile} from '../src/channel.j
 import {RELEASE,checkRelease,prepareRelease} from '../src/update.js';
 import {offlineWorker} from '../scripts/offline.mjs';
 
-const root='https://a5029751.github.io/blue-ledger/', preview=root+'staging/';
+const root='https://a5029751.github.io/blue-ledger/', preview='https://preview.example.chatgpt.site/';
 
 test('only the correct entry path and metadata can open a ledger',()=>{
  for(const suffix of ['','index.html','?staging=true#settings','index.html?release=41#staging']){
@@ -16,8 +16,19 @@ test('only the correct entry path and metadata can open a ledger',()=>{
   assert.ok(!matchesChannel(root+suffix,'staging'));
  }
  assert.ok(!matchesChannel(root,undefined));
- assert.equal(new URL(profile(false).other,root).href,preview+'index.html#settings');
+ assert.equal(profile(false).other,undefined);
  assert.equal(new URL(profile(true).other,preview).href,root+'index.html#settings');
+});
+
+test('the retired public test path cannot start either ledger',async()=>{
+ for(const channel of ['staging','production',null]){
+  for(const path of ['staging/','staging/index.html#settings','staging/?release=41'])
+   assert.equal(matchesChannel(root+path,channel),false);
+ }
+ assert.ok(matchesChannel('http://127.0.0.1:4173/staging/','staging'));
+ assert.ok(!matchesChannel('https://somewhere.invalid/staging/','staging'));
+ assert.ok(!matchesChannel('https://preview.example.chatgpt.site.invalid/','staging'));
+ await assert.rejects(checkRelease(root+'staging/',async()=>({ok:true,json:async()=>({...RELEASE,channel:'staging'})})));
 });
 
 test('staging uses a separate ledger, preferences and journal without cloud access',()=>{
@@ -65,17 +76,17 @@ test('update reads the matching path and refuses mixed channels even with equal 
  await assert.rejects(checkRelease(root,reply('staging')));
  await assert.rejects(checkRelease(preview,reply('production')));
  const next=await checkRelease(preview+'index.html?release=1#settings',async url=>{
-  assert.equal(url.pathname,'/blue-ledger/staging/version.json');
+  assert.equal(url.pathname,'/version.json');
   return reply('staging')();
  });
  await assert.rejects(prepareRelease(preview,next,html('production')));
  await assert.rejects(prepareRelease(root,next,html('staging')));
- assert.equal((await prepareRelease(preview,next,html('staging'))).pathname,'/blue-ledger/staging/index.html');
+ assert.equal((await prepareRelease(preview,next,html('staging'))).pathname,'/index.html');
 });
 
-for(const staging of [false,true])test('offline cache boundaries for '+(staging?'staging':'production'),async()=>{
- const scope=staging?preview:root,other=staging?root:preview;
- const mine=staging?'pocketa-staging-v':'blue-ledger-v',otherPrefix=staging?'blue-ledger-v':'pocketa-staging-v';
+test('production worker ignores retired and private preview paths',async()=>{
+ const scope=root,other=root+'staging/';
+ const mine='blue-ledger-v',otherPrefix='pocketa-staging-v';
  const events={},removed=[],opened=[];
  const self={registration:{scope},clients:{claim(){}},addEventListener:(name,handler)=>events[name]=handler};
  const caches={
@@ -83,11 +94,12 @@ for(const staging of [false,true])test('offline cache boundaries for '+(staging?
   delete:async name=>removed.push(name),
   open:async name=>{opened.push(name);return {match:async url=>url.href};}
  };
- runInNewContext(offlineWorker(['./','./index.html'],43,staging),{self,caches,URL,fetch:async()=>{throw Error('offline');}});
+ runInNewContext(offlineWorker(['./','./index.html'],43),{self,caches,URL,fetch:async()=>{throw Error('offline');}});
  let task;
  events.activate({waitUntil:p=>{task=p;}});await task;
  assert.deepEqual(removed,[mine+'41']);
  const navigate=url=>{let response;events.fetch({request:{method:'GET',url,mode:'navigate'},respondWith:p=>{response=p;}});return response;};
+ assert.equal(navigate(preview+'index.html'),undefined);
  assert.equal(navigate(other+'index.html'),undefined);
  assert.equal(navigate(other+'version.json'),undefined);
  assert.equal(await navigate(scope+'index.html?release=43'),scope+'index.html');

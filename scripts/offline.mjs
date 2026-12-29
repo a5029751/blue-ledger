@@ -1,7 +1,6 @@
-// Workers on nested scopes still share one CacheStorage. Only touch our own
-// versioned caches and handle the files within the registering scope.
-export function offlineWorker(assets,build,staging){
- const prefix=staging?'pocketa-staging-v':'blue-ledger-v';
+// Only the public application supports offline installation.
+export function offlineWorker(assets,build){
+ const prefix='blue-ledger-v';
  return `const PREFIX=${JSON.stringify(prefix)}, CACHE=PREFIX+${build};
 const ASSETS=${JSON.stringify(assets)};
 const root=new URL(self.registration.scope);

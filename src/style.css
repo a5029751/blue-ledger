@@ -359,8 +359,7 @@ main{margin-top:6px;padding-bottom:22px}
 .topbar.staging{flex-wrap:wrap;gap:6px}
 .staging .brand-icon{background:#ffe1a3;color:#643900}
 .stage-badge{display:inline-flex;align-items:center;border-radius:8px;padding:4px 9px;background:#ffe7af;color:#643900;font-size:14px;letter-spacing:0;line-height:1.4;white-space:nowrap}
-.back-live,.try-staging a{display:inline-flex;align-items:center;min-height:44px;font-size:15px;font-weight:600;color:#214a7b;text-decoration:underline;text-underline-offset:4px}
+.back-live{display:inline-flex;align-items:center;min-height:44px;font-size:15px;font-weight:600;color:#214a7b;text-decoration:underline;text-underline-offset:4px}
 .stage-notice{margin:0 0 18px;padding:14px 17px;border-radius:14px;border:1px solid #e3c692;background:#fff6e3;color:#684719;font-size:15px;line-height:1.6}
 .stage-notice strong{display:block;color:#543609;font-size:16px;margin-bottom:3px}
-.try-staging{border-top:1px solid var(--line);padding-top:12px;margin-top:10px}
 @media(max-width:360px){.staging .brand{font-size:16px;gap:5px}.stage-badge{font-size:13px;padding:4px 6px}.back-live{font-size:14px}.staging .brand-icon{width:29px;height:29px;font-size:23px}}

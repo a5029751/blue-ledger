@@ -30,7 +30,7 @@ export default function Settings(){const {data,demo,error,raw,store,drive,journa
  const accounts=accountsOf(data).filter(a=>!a.archived);
  const current=accounts.find(a=>a.id===preferences.account);
  return <><Heading title="設定"/>
- {staging&&<aside className="stage-notice"><strong>這裡是測試帳本</strong>試記、修改或刪除都只影響測試版。雲端同步已停用，請用範例資料測試。</aside>}
+ {staging&&<aside className="stage-notice"><strong>私人測試帳本</strong>資料只存在這個瀏覽器，不會同步到正式版。請使用範例資料，測試後記得關閉分頁。</aside>}
  <div className="settings-layout">
   <Group title="帳本資料">
    <Row label="備份與還原" initial={!!error} path="M4 5h16v15H4zM8 5V3h8v2M12 9v7m-3-3 3 3 3-3">
@@ -74,7 +74,6 @@ export default function Settings(){const {data,demo,error,raw,store,drive,journa
     <p className="settings-note">{RELEASE.date} · 第 {RELEASE.build} 版建置。只會檢查{channel.label}的更新。</p>
     <button className="primary update-button" onClick={updateApp} disabled={updateBusy} aria-busy={updateBusy}>{updateBusy?'正在檢查與更新…':'檢查並更新'}</button>
     <p className="settings-note" role="status">{updateStatus}</p>
-    {!staging&&<div className="try-staging"><p className="settings-note">想先試用新功能？測試版有獨立帳本，不會同步正式資料。</p><a href={channel.other}>開啟測試版</a></div>}
    </Row>
   </Group>
  </div>

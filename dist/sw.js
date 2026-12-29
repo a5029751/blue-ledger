@@ -1,5 +1,5 @@
-const PREFIX="blue-ledger-v", CACHE=PREFIX+41;
-const ASSETS=["./","./index.html","./fx.js","./amounts.js","./core.js","./update.js","./icon.svg","./manifest.webmanifest","./assets/index-B_tcKDrH.js","./assets/index-CS_uGKqY.css"];
+const PREFIX="blue-ledger-v", CACHE=PREFIX+42;
+const ASSETS=["./","./index.html","./fx.js","./amounts.js","./core.js","./update.js","./icon.svg","./manifest.webmanifest","./assets/index-B9m8CRDX.css","./assets/index-BoKCxv9r.js"];
 const root=new URL(self.registration.scope);
 const own=new Set(ASSETS.map(name=>new URL(name,root).pathname));
 self.addEventListener('install',event=>event.waitUntil(
