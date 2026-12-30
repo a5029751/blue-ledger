@@ -1,0 +1,18 @@
+#!/bin/sh
+# This is a private development checkout. Never push a work branch or tag.
+set -eu
+while read -r local_ref local_sha remote_ref remote_sha
+do
+ case "$remote_ref" in
+  refs/heads/master|refs/heads/gh-pages) ;;
+  *) echo "已攔截推送。請保留私人分支和標籤，只發布核准的正式版本。" >&2; exit 1 ;;
+ esac
+ if [ "$local_ref" = "refs/heads/develop" ] || [ "$local_sha" = "$(git rev-parse --verify -q refs/heads/develop || true)" ]; then
+  echo "請勿直接公開 develop。請透過正式發布流程建立獨立提交。" >&2
+  exit 1
+ fi
+ if [ "$(git show -s --format=%P "$local_sha")" != "$remote_sha" ]; then
+  echo "僅允許在目前公開版本上增加一個正式提交。" >&2
+  exit 1
+ fi
+done

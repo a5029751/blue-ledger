@@ -352,14 +352,24 @@ pnpm preview
 
 私人測試站由主機驗證擁有者的登入身分，正式站不提供測試入口。兩站使用不同網域、帳本、偏好和操作紀錄，無法混用備份。測試站不提供離線安裝、Google Drive 同步或匿名回報。請使用範例帳本。測試後請關閉分頁，在共用電腦上也請登出。
 
+### master 與 develop
+
+| 分支 | 內容 | 存放位置 |
+| --- | --- | --- |
+| `master` | 已發布版本的原始碼及 `dist/` | 公開 GitHub 和本機 |
+| `develop` | 開發與驗收中的功能 | 私人工作目錄，測試站只允許擁有者登入 |
+| `gh-pages` | 正式網站的靜態檔案 | GitHub Pages 部署用 |
+
+`staging` 是測試包使用的內部名稱。舊的公開分支不再用於送測或發布。私人測試站、私人開發分支、正式網站不會自動互相覆蓋。
+
 ### 日後送測與正式發布
 
-1. 從最新的 `main` 建立本機工作分支。在本機或私人儲存庫開發，不要推送待驗收內容到公開分支。升版時一併更新 `src/update.js`、`index.html` 與 `package.json`。
-2. 執行 `pnpm build`。整理成一個以最新正式版為父提交的本機提交，含正式包 `dist/`，排除私人網址、站台設定和 `artifacts/`。
-3. 執行 `node scripts/publish.mjs staging`。這一步只在本機測試、重建、核對資源並記下提交，不會推送。使用 `pnpm preview` 在本機驗證兩種模式。
-4. 確認私人站僅允許擁有者登入。將 `artifacts/staging/` 的內容單獨部署到該站根目錄，保留私站自己的設定。核對私站的 `source.json`、版本、主要操作和權限。修改後須重新送測。
-5. 擁有者確認正式發布後，在原工作目錄執行 `node scripts/publish.mjs production <驗收通過的完整提交 SHA>`。腳本重新測試並核對提交及上線版本，只更新 `main` 及 `gh-pages` 的正式檔案，保留舊網址的停用通知。確認 Pages 部署成功，再驗證正式站。
-6. 使用 GitHub 工具發布時，同樣只提交核准的正式檔案及原始碼，核對兩版前端資源相同，並保留其他 Pages 內容。公開的歷史分支不可用於未發布功能。
+1. 在私人工作目錄使用 `develop`。初次從 GitHub 建立工作目錄時，從 `master` 建立本機 `develop`，執行 `git config --local push.default nothing` 和 `git config --local core.hooksPath .githooks`，防止誤推。不要將私人分支推到公開 GitHub。
+2. 將最新正式修正合入 `develop`。更新 `src/update.js`、`index.html`、`package.json` 的版本，執行 `pnpm build`，提交程式、測試、說明及 `dist/`。公開候選內容不可包含私人設定、連結、帳本或測試包。
+3. 執行 `node scripts/publish.mjs develop`。這一步只在本機測試、重建並記下提交，不會推送。原本的 `staging` 參數仍可使用。
+4. 將 `artifacts/staging/` 部署至限擁有者登入的私人站，核對 `source.json` 的完整提交、功能及權限。修改後重新送測。
+5. 擁有者核准後，在同一個 `develop` 工作目錄執行 `node scripts/publish.mjs production <驗收通過的完整提交 SHA>`。腳本會核對兩端的 `master` 內容、正式站和建置編號，只把核准的檔案整理成一個正式提交，同步更新 `master` 與 `gh-pages`。私人提交歷史不會推上 GitHub。
+6. 若改以 GitHub 工具發布，沿用相同檢查。以最新公開 `master` 為父提交，僅送出核准內容。核對兩個分支及 Pages 部署成功後，將正式結果同步回本機 `master` 和 `develop`。保留舊測試網址的停用通知。
 
 ### 出錯時
 
