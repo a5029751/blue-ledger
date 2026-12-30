@@ -1,4 +1,4 @@
-export const RELEASE={version:'2.8.2',build:42,date:'2026-12-29'};
+export const RELEASE={version:'2.8.5',build:45,date:'2026-12-30'};
 // Only a consistency check. The private host authorizes requests before
 // delivering any HTML, script or asset. The retired Pages path fails closed.
 export function channelFor(base){

@@ -49,6 +49,6 @@ export default function Overview(){
     <span className="track"><span style={{width:percentage(c.amount,s.expense)+'%'}}/></span><span>{money(c.amount)} ›</span>
    </button>)}</div>
   </section>}
-  <p className="overview-note">{rows.length?'結餘為當月收入減去支出，單位為新臺幣。':'這個月還沒有收支，按下方「記一筆」開始記帳。'}</p>
+  <p className="overview-note">{rows.length?'結餘為當月收入減去支出，單位為新臺幣。':'這個月還沒有收支，點「＋」開始記帳。'}</p>
  </>;
 }

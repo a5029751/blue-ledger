@@ -15,10 +15,11 @@ import Annual from './Annual.jsx';
 import Activity from './Activity.jsx';
 import Settings from './Settings.jsx';
 import Modal from './Modal.jsx';
+import FloatingEntry from './FloatingEntry.jsx';
+import {tabSwipeHandlers} from './tab-swipe.js';
 const tabs=[
  ['overview','M3 3h7v9H3z M14 3h7v5h-7z M3 16h7v5H3z M14 12h7v9h-7z','總覽'],
  ['ledger','M3 5h1m4 0h13M3 12h1m4 0h13M3 19h1m4 0h13','明細'],
- ['add','M5 12h14M12 5v14','記一筆'],
  ['accounts','M20 8H4a2 2 0 0 1 0-4h14v4M2 6v12a2 2 0 0 0 2 2h16V8M20 12h-5v4h5','帳戶'],
  ['settings','M3 6h5m4 0h9M3 12h10m4 0h4M3 18h3m4 0h11 M8 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0 M13 12a2 2 0 1 0 4 0 2 2 0 1 0-4 0 M6 18a2 2 0 1 0 4 0 2 2 0 1 0-4 0','設定']
 ];
@@ -46,6 +47,7 @@ export default function App({journal}){
   try{localStorage.setItem(prefKey,JSON.stringify(next));journal.action('preference');}catch(e){journal.error('preference',e);notify('此瀏覽器無法保存偏好設定，本次使用仍會套用。');}
  }
  const [updateBusy,setUpdateBusy]=useState(false),[updateStatus,setUpdateStatus]=useState(()=>{const target=new URL(location.href).searchParams.get('updated');return target?target===RELEASE.version?`已完成更新，目前版本 v${RELEASE.version}。`:'新版仍在發布中，請稍後再按一次「檢查並更新」。':'按下按鈕後會檢查版本；有新版時自動更新並重新開啟。';});
+ const [settingsButton,setSettingsButton]=useState(null);
  const dirty=useRef(false),mainRef=useRef(null),toastTimer=useRef(null),modalCounter=useRef(0),busyRef=useRef(false);
  const notify=useCallback(text=>{setToast(text);clearTimeout(toastTimer.current);toastTimer.current=setTimeout(()=>setToast(''),4500);},[]);
  const sync=useCallback(()=>{try{const n=store.sync();if(n)notify(`已補建 ${n} 筆到期固定收支，請核對實際入扣款。`);}catch(e){notify(e.message);}},[store,notify]);
@@ -74,10 +76,14 @@ export default function App({journal}){
  const Screen=screens[page];
  const active=page==='annual'?'overview':page==='rules'?'ledger':page==='activity'?'settings':page;
  function navigate(id){
-  if(id==='add')openEntry('expense');
-  else if(id==='ledger')showRecords();
+  if(id==='ledger')showRecords();
   else setPage(id);
  }
+ const gesture=useRef(null);
+ const swipe=tabSwipeHandlers(gesture,{page,disabled:!!modal||updateBusy,onStep:step=>{
+  const next=tabs[tabs.findIndex(([id])=>id===active)+step];
+  if(next)navigate(next[0]);
+ }});
  return <AppContext.Provider value={value}>
   <div className="ambient" aria-hidden="true"/>
   <header className={staging?'topbar staging':'topbar'}>
@@ -86,13 +92,18 @@ export default function App({journal}){
    </a>
    {snapshot.demo?<button className="demo-exit" onClick={toggleDemo}>{staging?'結束示範':'範例帳本 · 返回我的帳本'}</button>:staging?<a className="back-live" href={channel.other}>回正式版</a>:<span className="local-label"><i/>資料保存在此裝置</span>}
   </header>
-  <main id="app" ref={mainRef}>
-   {snapshot.error&&<div className="storage-warning">{snapshot.error} <button onClick={()=>setPage('settings')}>資料救援與還原</button></div>}
-   <Screen key={page}/>
-  </main>
-  <nav className="bottom-bar" aria-label="主要功能">
+  <div className="app-body">
+   <main id="app" ref={mainRef} {...swipe}>
+    {snapshot.error&&<div className="storage-warning">{snapshot.error} <button onClick={()=>setPage('settings')}>資料救援與還原</button></div>}
+    <Screen key={page}/>
+   </main>
+   <FloatingEntry settingsButton={settingsButton} disabled={updateBusy}
+    position={preferences.entryPosition} onMove={entryPosition=>setPreference({entryPosition})}
+    onOpen={()=>openEntry('expense')}/>
+  </div>
+  <nav className="bottom-bar" aria-label="主要功能" {...swipe}>
    {tabs.map(([id,path,label])=><button type="button" key={id} data-page={id} onClick={()=>navigate(id)}
-     disabled={updateBusy} aria-haspopup={id==='add'?'dialog':undefined} aria-current={active===id?'page':undefined}>
+     disabled={updateBusy} ref={id==='settings'?setSettingsButton:null} aria-current={active===id?'page':undefined}>
     <span><LineIcon path={path} size={20}/></span>{label}
    </button>)}
   </nav>

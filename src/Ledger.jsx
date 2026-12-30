@@ -100,7 +100,7 @@ function Records(){
   </div>}
   {rows.length?<><DailyRecords rows={rows.slice(0,limit)}/>
    {rows.length>limit&&<button className="load-more" onClick={()=>setLimit(v=>v+50)}>載入更多（還有 {rows.length-limit} 筆）</button>}</>:
-   <Empty title={filtered?'查無符合的紀錄':'這個月還沒有紀錄'} description={filtered?'換個關鍵字或清除篩選再試一次。':'按下方「記一筆」新增收支。'}/>}
+   <Empty title={filtered?'查無符合的紀錄':'這個月還沒有紀錄'} description={filtered?'換個關鍵字或清除篩選再試一次。':'點「＋」新增收支。'}/>}
  </>;
 }
 export default function Ledger(){

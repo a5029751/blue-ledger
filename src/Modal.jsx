@@ -1,3 +1,4 @@
+import {renameCategory} from './rename-category.js';
 import {CardEditor} from './CardFields.jsx';
 import {AccountForm,TransferForm,EntryAccountFields} from './AccountForms.jsx';
 import CategoryIcon,{CategoryIconPicker} from './CategoryIcon.jsx';
@@ -45,6 +46,49 @@ function MonthForm(){const {month,setMonth,closeModal,dirty}=useApp();return <fo
 function Categories(){
  const {data,store,dirty}=useApp();
  const [error,setError]=useState(''),[icon,setIcon]=useState(''),[name,setName]=useState(''),[editing,setEditing]=useState('');
+ const [rename,setRename]=useState(null),[renameError,setRenameError]=useState('');
+ const renameInput=useRef(null),renameButton=useRef(null);
+ useEffect(()=>{
+  if(rename){
+   renameInput.current?.focus();
+   renameInput.current?.select();
+  }else if(renameButton.current){
+   renameButton.current.focus();
+   renameButton.current=null;
+  }
+ },[rename]);
+ useEffect(()=>{
+  // Focus only reveals the input. Keep the actions and any validation message in view too.
+  if(rename)renameInput.current?.form?.scrollIntoView({block:'nearest',inline:'nearest'});
+ },[rename,renameError]);
+ function startRename(c,button){
+  setEditing('');
+  setError('');
+  setRenameError('');
+  renameButton.current=button;
+  setRename({category:c,wasDirty:dirty.current});
+ }
+ function finishRename(){
+  dirty.current=rename.wasDirty;
+  setRename(null);
+  setRenameError('');
+ }
+ function saveRename(e){
+  e.preventDefault();
+  try{
+   renameCategory(store,rename.category,renameInput.current.value);
+   finishRename();
+  }catch(err){
+   setRenameError(err.message);
+   renameInput.current.focus();
+  }
+ }
+ function renameKey(e){
+  if(e.nativeEvent.isComposing||e.key!=='Escape')return;
+  e.preventDefault();
+  e.stopPropagation();
+  finishRename();
+ }
  function add(e){
   e.preventDefault();
   const form=e.currentTarget;
@@ -59,10 +103,6 @@ function Categories(){
  function change(c,patch){
   try{
    if(patch.archived&&data.rules.some(r=>r.category===c.id&&r.status!=='ended'))throw Error('請先調整或結束使用此分類的固定規則。');
-   if(patch.name!==undefined){
-    if(!patch.name||patch.name.length>40)throw Error('請輸入 1 至 40 字的分類名稱。');
-    if(data.categories.some(x=>x.id!==c.id&&x.type===c.type&&x.name===patch.name))throw Error('已有相同名稱的分類。');
-   }
    store.mutate(d=>{
     const found=d.categories.find(x=>x.id===c.id);
     Object.assign(found,patch);
@@ -71,7 +111,7 @@ function Categories(){
    setEditing('');setError('');
   }catch(err){setError(err.message);}
  }
- return <><form id="category-form" onSubmit={add}>
+ return <><form id="category-form" inert={!!rename} onSubmit={add}>
   <div className="form-grid">
    <label>類型<select name="type"><option value="expense">支出</option><option value="income">收入</option></select></label>
    <label>分類名稱<input name="name" maxLength="40" required placeholder="例如：寵物" value={name} onChange={e=>setName(e.target.value)}/></label>
@@ -80,11 +120,24 @@ function Categories(){
   <div className="form-footer"><button className="primary" type="submit">新增分類</button></div>
  </form><p className="settings-note">封存分類不影響歷史紀錄。仍用於啟用或暫停規則的分類，需先調整或結束規則才能封存。</p>
  {error&&<p className="error" role="alert">{error}</p>}
- <div className="category-scroll">{data.categories.map(c=><div className="category-manage" key={c.id}>
+ <div className="category-scroll">{data.categories.map(c=><div className="category-manage" key={c.id} inert={!!rename&&rename.category.id!==c.id}>
   <span className="category-with-icon"><CategoryIcon category={c}/><span>{typeName(c.type)} · {c.name}{c.archived?'（封存）':''}</span></span>
-  <div><button aria-expanded={editing===c.id} aria-label={'更換'+c.name+'圖示'} onClick={()=>setEditing(editing===c.id?'':c.id)}>圖示</button>{' '}
-  <button onClick={()=>{const s=prompt('輸入新的分類名稱（最多 40 字）',c.name);if(s!==null)change(c,{name:s.trim()});}}>改名</button>{' '}
+  <div hidden={rename?.category.id===c.id}><button aria-expanded={editing===c.id} aria-label={'更換'+c.name+'圖示'} onClick={()=>setEditing(editing===c.id?'':c.id)}>圖示</button>{' '}
+  <button type="button" aria-label={'改名，'+typeName(c.type)+'分類'+c.name} onClick={e=>startRename(c,e.currentTarget)}>改名</button>{' '}
   <button onClick={()=>change(c,{archived:!c.archived})}>{c.archived?'恢復':'封存'}</button></div>
+  {rename?.category.id===c.id&&<form className="category-rename" onSubmit={saveRename} onKeyDown={renameKey}>
+   <label>新的分類名稱
+    <input ref={renameInput} name="categoryRename" defaultValue={rename.category.name}
+     autoFocus maxLength={40} autoComplete="off" enterKeyHint="done"
+     aria-invalid={!!renameError} aria-describedby={renameError?'rename-error':undefined}
+     onChange={()=>setRenameError('')}/>
+   </label>
+   {renameError&&<p id="rename-error" className="error" role="alert">{renameError}</p>}
+   <div className="form-footer">
+    <button type="button" onClick={finishRename}>取消</button>
+    <button type="submit" className="primary">儲存</button>
+   </div>
+  </form>}
   {editing===c.id&&<CategoryIconPicker category={c} value={c.icon||''} onChange={v=>change(c,{icon:v})} expanded/>}
  </div>)}</div></>;
 }
